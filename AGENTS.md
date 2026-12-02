@@ -1,4 +1,4 @@
-<!-- Playbook-Version: 19 -->
+<!-- Playbook-Version: 20 -->
 <!-- Playbook-Variant: online -->
 # AGENTS.md — Supreme Directives for AI Agents
 
@@ -66,7 +66,11 @@ Permissions follow stage regardless of tool/model; ONLY user may switch—agent 
   2. Log contains claimed test/verification records.
   - **Pass**: Log conclusion in new entry, remove from〈阻塞點〉, then resume work.
   - **Fail**: NEVER self-fix prior edits; log issues, halt, and await ruling (per §5 if human decision needed).
-- **No Self-Review**: Agent writing `需要審閱` MUST NEVER self-review its just-committed edits in **same uncleared context** (nor delegate review to subagent); **halt after commit** and write `等待 new session（或 /clear 清空 context，建議換模型）審閱`—full `/clear` context wipe (NOT `/compact`) + re-reading 3 files from scratch counts as new session.
+- **No Self-Review**: Agent writing `需要審閱` MUST NEVER self-review its just-committed edits in **same uncleared context** (nor delegate review to subagent; sole exception: Council Review below); **halt after commit** and write `等待 new session（或 /clear 清空 context，建議換模型）審閱`—full `/clear` context wipe (NOT `/compact`) + re-reading 3 files from scratch counts as new session.
+- **Council Review**: User-triggered `agent-council` (`[會審]`) MAY replace new-session review, even when launched by the writing session right after commit, ONLY if: models from >= 2 different vendors; every turn a fresh read-only (plan-mode) process, NEVER `--continue`/`--resume`; brief = 3 files + `git diff <交接基準 commit>..HEAD -- <this dir>`. Main session ONLY relays brief and copies `final.md` verdict verbatim—NEVER overrides, edits, or re-runs to fish for Pass:
+  * `converged` with 0 unresolved `blocking` -> Pass (log `會審通過` + each side's model/effort; `suggest` listed, NOT applied).
+  * `unresolved` -> Fail (NEVER self-fix; log issues, halt, await ruling).
+  * `degraded` (single side) NEVER counts -> fall back to new-session review.
 - **Dual-Track Closure**:
   * **User Sign-Off (Post-hoc)**: User states "我看過，結案" (or equivalent) -> log time & `使用者已審閱結案`, remove from〈阻塞點〉(equals new-session pass).
   * **User Exemption (Pre-hoc)**: User states "本次不需審閱" -> log `使用者於 <時間> 明示豁免本次審閱` and continue; agent NEVER self-exempts.
