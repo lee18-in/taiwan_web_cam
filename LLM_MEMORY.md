@@ -5,16 +5,15 @@
 ## A. 目前狀態（每次交接必更新）
 
 - 目前階段: **[build]**
-- 最後更新: 2026-11-30 15:37 / 當時階段: build
-- 交接基準 commit: e5960d7 [maintain] 自動巡檢更新鏡頭健康狀態
+- 最後更新: 2026-12-03 14:44 / 當時階段: build
+- 交接基準 commit: 0a5f857 [maintain] 自動巡檢更新鏡頭健康狀態
 - 進行中任務: v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
   2. **多串流播放器擴充**：於 `VideoCard.tsx`、`FocusTheaterModal.tsx` 依 `stream.provider` 分流，補上 MJPEG 元件（縮圖優先、開播 `<img src>`、卸載清 `src=''` 釋放連線防佔滿同網域連線上限）與必要時 HLS 支援，外連亦改依 `provider` 導向。
   3. **數千點位地圖分層與拆檔效能設計**：保留 `src/data/webcams.json`（56 支 YouTube 鏡頭君）與每日 `check-webcams.mjs` 巡檢不變；道路 CCTV 獨立拆檔按需載入，設計「道路監視器開關」與 `zoom >= 11` 視野渲染／抽稀，避免全島視角紅海與 `WarRoomMap` 全表 `forEach` 拖慢。
   4. **低耗點維護策略**：平時瀏覽與看畫面全走本機靜態表直連原主機（0 點）；單支失效僅單縣刷新（`~0.0007 點`），全盤僅季更或半年更（年耗 `< 0.08 點`）。
-- 阻塞點:
-  - 2026-11-26 09:00 待審下壓（基準 `e5960d7..dbf1fc8`）：核對 v15 升級、`COMPONENT_MAP.md` CCTV 台帳與 `LLM_MEMORY.md` 合併無漏
+- 阻塞點: 無
 > 長期架構、已校正氣象座標、外部資源實測台帳（含 Carto 浮水印踩坑與 Esri/NLSC 替代方案）與建置部署實況已更新於 `COMPONENT_MAP.md`。
 ---
 
@@ -28,6 +27,13 @@
 ---
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-12-03 14:44 [build] Claude Code
+
+- 完成了什麼: new session 審〈阻塞點〉`e5960d7..dbf1fc8`**通過**：v15 已由 v20 取代（A 類已簽結）；CCTV 台帳本機可驗事實皆符（`.gitignore:9` 擋 `.env`、`vite.config.ts` 無 `envPrefix`、`webcam.ts` 預留 `provider`、`VideoCard`/`FocusTheaterModal` 未分流、`WarRoomMap.tsx` `webcams.forEach`、巡檢僅 YouTube oEmbed）；合併刪除之 07～11-18 舊日誌已摘入 D 區。移出〈阻塞點〉，覆寫基準 `0a5f857`。
+- 驗證方式: `git check-ignore -v`、`grep`；外部 CCTV 支數（1,935／2,354／121）因容器 proxy 擋政府主機未重測，沿 11-26 紀錄。
+- 下一個 agent 該做什麼: 等 user 決定是否切 `[plan]` 啟動「全台道路 CCTV 整合」。
+- 地雷警告: 本 session 設 `core.hooksPath=scripts/hooks`（原空）並 `chmod +x`。
 
 ### 2026-11-30 15:37 [build] Claude Code (Opus 5.5)
 
