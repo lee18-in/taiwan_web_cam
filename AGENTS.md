@@ -87,7 +87,7 @@ Stage tags: `[plan]` `[build]` `[maintain]`, takeover exception `[takeover]` (§
   * **NEVER modify parent `AGENTS.md`/`LLM_MEMORY.md`/`COMPONENT_MAP.md`**, and NEVER write this dir's log into parent; each hands over independently.
   * Parent is readable for context; editing files outside this dir requires prior user approval.
 - `README.md` is human-facing docs—NEVER write plans, status, or TODOs.
-- NEVER modify this file (`AGENTS.md`) without explicit user instruction.
+- NEVER modify this file (`AGENTS.md`) without explicit user instruction; for minor safe constitution edits skipping draft review, first show exact wording and require explicit user reply `同意快速修憲` before editing/syncing.
 - Tool entry adapters (`CLAUDE.md`/`GEMINI.md`, etc.) ONLY reference `@./AGENTS.md` or tool-specific config—NEVER override/relax this file's rules (this file prevails).
 - Commits are hard-checked by `scripts/hooks/`; NEVER bypass with `--no-verify` (if unconfigured, see §0). ONLY (1) pure Branch C constitution sync of `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` (auto-exempt in `pre-commit`; `git log` tracks version history) and (2) scheduled/CI bots purely updating declared generated data files (e.g., `public/health.json`) are exempt from updating `LLM_MEMORY.md` (NEVER mix code/config edits; agent NEVER self-exempts).
 
