@@ -4,10 +4,10 @@
 
 ## A. 目前狀態（每次交接必更新）
 
-- 目前階段: **[build]**
-- 最後更新: 2026-12-03 14:44 / 當時階段: build
-- 交接基準 commit: 0a5f857 [maintain] 自動巡檢更新鏡頭健康狀態
-- 進行中任務: v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
+- 目前階段: **[build]**（user 於 2026-12-11 15:37 指示「build開工」）
+- 最後更新: 2026-12-11 16:01 / 當時階段: build
+- 交接基準 commit: e5f0be0 [maintain] 自動巡檢更新鏡頭健康狀態
+- 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，主體已實作並合併 main（user 豁免審閱）；「加入精選」與 CCTV 修正檔合併待 CCTV 主表落地，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
   2. **多串流播放器擴充**：於 `VideoCard.tsx`、`FocusTheaterModal.tsx` 依 `stream.provider` 分流，補上 MJPEG 元件（縮圖優先、開播 `<img src>`、卸載清 `src=''` 釋放連線防佔滿同網域連線上限）與必要時 HLS 支援，外連亦改依 `provider` 導向。
@@ -26,7 +26,36 @@
 
 ---
 
+## B2. 工程介面 GitHub 寫回 JSON（〈已定案〉— user 2026-12-11 15:37 回「1A／build開工／推」）
+
+- 裁定摘要: 範圍＝全部可能互動（鏡頭清單／校正邊界／CCTV 修正檔）；PAT＋Contents API 直寫 `main`（2A）；不修憲，改 README＋COMPONENT_MAP 提示（user 本人 commit 免審、agent 禁操作工程頁）；CCTV 與 YT 型別統一、檔案分開＋加入精選（1A）。
+- 已定案契約與格式全文: `COMPONENT_MAP.md` §一.4（勿在此重複）。
+- 剩餘項: (1)「加入精選」UI、(2) 前端載入 `cctv-overrides.json` 合併 — 皆待 CCTV 主表（A 區待辦 1）落地後做。
+
+---
+
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-12-11 15:42 [build] Claude Code
+
+- 完成了什麼: B2 主體實作：`calibration.json` 抽檔；`adminSchema.ts` 3 檔驗證＋白名單＋`formatJson`；`githubContents.ts`；`?debug=admin` `AdminPanel`（lazy）；`enabled` 軟停用（App 濾除、巡檢略過非 YT）；`cctv-overrides.json` 空檔；演算法測試改凍結快照；README 用法＋COMPONENT_MAP 契約。為何改：見 COMPONENT_MAP §一.4。
+- 驗證方式: `tsc` OK；`npm test` 27/27；`npm run build` AdminPanel 獨立 chunk 16 KB；Playwright（mock api.github.com）驗壞權杖擋、格式錯誤提示、409 衝突→覆蓋、commit 前綴與 `main`、PAT 僅 sessionStorage。未對真 GitHub 寫入。
+- 下一個 agent 該做什麼: 使用者於 2026-12-11 16:01 明示豁免本次審閱（「直接併 MAIN，只有我在用」），已合併 PR #2 至 `main`。待 user 實機點測 `?debug=admin`（真 PAT 寫入未驗證）；未做：「加入精選」與 overrides 合併（待 CCTV 主表）。
+- 地雷警告: 首次寫回 webcams.json 尾零數字變動屬預期。
+
+### 2026-12-11 15:37 [build] Claude Code
+
+- 完成了什麼: user 裁 CCTV/YT「型別統一、檔案分開＋加入精選」（1A），回「build開工」→ B2 標〈已定案〉、切 `[build]`；B2 補 JSON 格式草案。
+- 驗證方式: 未驗證（純記憶檔）。
+- 下一個 agent 該做什麼: 依 B2 分步實作（calibration.json 抽檔→schema 驗證→Contents API client→`?debug=admin` 工程頁→README/COMPONENT_MAP 契約）。
+- 地雷警告: 無。
+
+### 2026-12-11 15:28 [plan] Claude Code
+
+- 完成了什麼: user 指示切 `[plan]`，並定工程介面寫回 JSON 範圍為「全部以後可能互動」；新增 B2 規劃草案（PAT＋Contents API、範圍 4 項、合規待決 2 項）。無待審，覆寫基準 `e5f0be0`（`d6b314b`/`077c595` 為純憲法同步免審）。
+- 驗證方式: 未驗證（純規劃，未動 code）；`grep` 確認 `webcams.json` 為 `App.tsx:3` build-time import、校正邊界為 `mapLayers.ts:56` TS 常數。
+- 下一個 agent 該做什麼: user 已裁「不修憲（README＋COMPONENT_MAP 提示）」＋2A 直寫 main；待 user 標 B2〈已定案〉並切 `[build]` 後實作。
+- 地雷警告: 雲端容器 fresh clone 時 `core.hooksPath` 為空，本 session 再設 `scripts/hooks`＋`chmod +x`。
 
 ### 2026-12-03 14:44 [build] Claude Code
 

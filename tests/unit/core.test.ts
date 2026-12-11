@@ -1,29 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import webcamsRaw from '../../src/data/webcams.json';
+// 演算法測試用凍結快照（2026-12-11 自 webcams.json 複製）：線上清單可經工程頁增刪，演算法測試不得依賴即時資料
+import webcamsFixture from '../fixtures/webcams.fixture.json';
 import { selectDisplayWebcams } from '../../src/core/cameraSelector';
 import { computeDesktopSlotLayouts, splitDesktopWalls } from '../../src/core/spatialSorter';
 import { computeTacticalElbowPath } from '../../src/core/connectorGeometry';
 import { buildShareUrl, parseUrlState } from '../../src/core/urlSync';
 import { sampleWindAt } from '../../src/services/openMeteo';
 import type { Webcam } from '../../src/types/webcam';
+import { validateWebcams } from '../../src/core/adminSchema';
 import type { WindGridData } from '../../src/types/weather';
 
-const webcams = webcamsRaw as Webcam[];
+const webcams = webcamsFixture as Webcam[];
 
 describe('webcams.json 資料完整性', () => {
-  it('完整保留 56 支鏡頭且 ID 唯一、座標與層級合法', () => {
-    expect(webcams.length).toBe(56);
-    const ids = new Set(webcams.map((c) => c.id));
-    expect(ids.size).toBe(56);
-    for (const c of webcams) {
-      expect(c.level).toBeGreaterThanOrEqual(0);
-      expect(c.level).toBeLessThanOrEqual(4);
-      expect(c.lat).toBeGreaterThan(20);
-      expect(c.lat).toBeLessThan(27);
-      expect(c.lng).toBeGreaterThan(117);
-      expect(c.lng).toBeLessThan(123);
-      expect(c.stream.videoId.length).toBeGreaterThan(5);
-    }
+  // 清單可經工程介面增刪，不寫死支數；改以白名單 schema 全量驗證（與工程頁存檔前同一套規則）
+  it('通過工程介面 schema 驗證（id 唯一、座標／層級／串流欄位合法）', () => {
+    expect((webcamsRaw as Webcam[]).length).toBeGreaterThan(0);
+    expect(validateWebcams(webcamsRaw)).toEqual([]);
   });
 });
 

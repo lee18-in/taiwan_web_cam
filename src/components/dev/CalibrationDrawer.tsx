@@ -127,7 +127,7 @@ export default function CalibrationDrawer() {
       {/* 輸出與操作 */}
       <div className="mt-3 rounded-xl border border-slate-700/80 bg-slate-950/90 p-2">
         <div className="mb-1 text-[10px] text-slate-400">
-          已即時存至 LocalStorage；複製貼回 <code className="text-amber-300">mapLayers.ts</code>：
+          已即時存至 LocalStorage；可於 <code className="text-amber-300">?debug=admin</code> 工程介面匯入並寫回 <code className="text-amber-300">calibration.json</code>：
         </div>
         <div className="font-mono-tech text-[11px] text-amber-300 select-all">{jsonSnippet}</div>
       </div>
