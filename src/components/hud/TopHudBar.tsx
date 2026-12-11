@@ -9,6 +9,7 @@ import {
   Radio,
   Search,
   Share2,
+  Wrench,
   X,
   Zap
 } from 'lucide-react';
@@ -144,6 +145,8 @@ export function TopHudBar({ webcams, isMobile, activeCount }: TopHudBarProps) {
   }
 
   const legacyHref = `${import.meta.env.BASE_URL}legacy.html`;
+  /** 工程介面入口：重新載入帶 ?debug=admin，AdminPanel 才動態載入（訪客點了仍須權杖） */
+  const adminHref = `${import.meta.env.BASE_URL}?debug=admin`;
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-2.5 z-[800] flex flex-col items-center gap-1.5 px-2.5 sm:px-4">
@@ -375,6 +378,15 @@ export function TopHudBar({ webcams, isMobile, activeCount }: TopHudBarProps) {
           >
             <History className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">舊版</span>
+          </a>
+
+          <a
+            href={adminHref}
+            title="工程介面：資料寫回 GitHub（需權杖）"
+            aria-label="工程介面"
+            className="inline-flex items-center rounded-lg border border-slate-700/60 bg-slate-900/60 px-2 py-1.5 text-slate-400 transition hover:border-cyan-500/60 hover:text-cyan-200"
+          >
+            <Wrench className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>
