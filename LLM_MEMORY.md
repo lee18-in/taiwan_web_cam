@@ -45,6 +45,11 @@
   1. **原 1C 修憲改撤回，user 2026-12-11 改選「不修憲」方案**：理由＝`AGENTS.md` 約束 AI agent，user 經工程頁人工寫入非 agent 行為，不受 §4 日誌規則拘束。落地（`[build]` 時做）：`README.md` 寫工程頁用法（僅功能說明，禁規劃/待辦）；`COMPONENT_MAP.md` 登契約「`[maintain] 工程介面更新 <檔名>` commit＝user 本人資料改動，接手 agent 免審、免補日誌」＋紅線「agent 一律禁操作工程頁（含瀏覽器代操）」。
   2. **2A 直寫 `main`**（即時生效，不經 PR）。
 - 衍生紅線（草案）: 白名單檔清單須登錄 `COMPONENT_MAP.md`；commit message 固定 `[maintain] 工程介面更新 <檔名>` 供 agent 接手時 `git log` 辨識。
+- JSON 格式草案（agent 2026-12-11 擬，待 user 確認）:
+  1. `src/data/webcams.json`：**沿用現行頂層陣列＋`Webcam` 型別不改**（`src/types/webcam.ts`；App/巡檢腳本直接讀，改外層會破壞相容）。欄位: `id`（kebab-case 唯一、建後禁改＝釘選/健康檢查 key）、`name`、`level` 0–4、`lat` 21.5–26.5、`lng` 118–123、`region` 5 值、`county`、`tags[]`、`stream{provider,videoId,backupVideoIds[],url?}`。選配新增 `enabled?: boolean`（軟停用免刪）。
+  2. `src/data/calibration.json`（新）：鍵固定 `radar/rainfall/sat1350/sat800/sfc`，值 `[[南,西],[北,東]]`，須 南<北、西<東；`mapLayers.ts` 改 import 此檔。
+  3. `public/cctv-overrides.json`（新）：道路 CCTV 主表由離線腳本定期重建，工程頁**禁直改主表**（重建即覆蓋），改寫覆寫檔 `{ "<cctvId>": { "enabled"?, "name"?, "lat"?, "lng"?, "note"? } }`，前端載入時合併。
+  4. 白名單登錄: 檔路徑＋schema 驗證函式對應表放 `src/core/`（純函式＋Vitest），工程頁只能寫表內檔。
 - 狀態: 2 項裁定齊，**待 user 標 B2〈已定案〉並切 `[build]`**。
 ---
 
