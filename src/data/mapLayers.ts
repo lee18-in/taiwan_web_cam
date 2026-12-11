@@ -7,6 +7,7 @@ import type {
   WeatherLayerConfig,
   WeatherLayerId
 } from '../types/weather';
+import calibrationJson from './calibration.json';
 
 /** 台灣地理中心點與預設縮放 */
 export const TAIWAN_DEFAULT_CENTER: [number, number] = [23.62, 120.85];
@@ -52,29 +53,11 @@ export const BASEMAPS: Record<BasemapId, BasemapConfig> = {
   }
 };
 
-/** 100% 沿用舊版已手工校正之 5 組 CWA 邊界座標（[[南, 西], [北, 東]]） */
-export const DEFAULT_CALIBRATION_BOUNDS: Record<CalibrationGroupId, BoundsTuple> = {
-  radar: [
-    [20.455, 118.0],
-    [26.48, 124.0]
-  ],
-  rainfall: [
-    [21.505, 119.195],
-    [25.9, 123.575]
-  ],
-  sat1350: [
-    [19.03, 115.925],
-    [28.215, 126.07]
-  ],
-  sat800: [
-    [19.05, 115.935],
-    [28.195, 126.055]
-  ],
-  sfc: [
-    [-0.34, 80.63],
-    [56.69, 167.995]
-  ]
-};
+/**
+ * 5 組 CWA 疊圖邊界座標（[[南, 西], [北, 東]]）；
+ * 資料源 `calibration.json`（工程介面 `?debug=admin` 可經 GitHub API 寫回）。
+ */
+export const DEFAULT_CALIBRATION_BOUNDS = calibrationJson as Record<CalibrationGroupId, BoundsTuple>;
 
 export const CALIBRATION_GROUPS: Record<CalibrationGroupId, CalibrationGroupMeta> = {
   radar: {

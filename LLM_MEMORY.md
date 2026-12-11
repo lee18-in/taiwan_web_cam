@@ -5,9 +5,9 @@
 ## A. 目前狀態（每次交接必更新）
 
 - 目前階段: **[build]**（user 於 2026-12-11 15:37 指示「build開工」）
-- 最後更新: 2026-12-11 15:37 / 當時階段: build
+- 最後更新: 2026-12-11 15:42 / 當時階段: build
 - 交接基準 commit: e5f0be0 [maintain] 自動巡檢更新鏡頭健康狀態
-- 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，[build] 實作中，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
+- 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，主體已實作待 new session 審閱；「加入精選」與 CCTV 修正檔合併待 CCTV 主表落地，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
   2. **多串流播放器擴充**：於 `VideoCard.tsx`、`FocusTheaterModal.tsx` 依 `stream.provider` 分流，補上 MJPEG 元件（縮圖優先、開播 `<img src>`、卸載清 `src=''` 釋放連線防佔滿同網域連線上限）與必要時 HLS 支援，外連亦改依 `provider` 導向。
@@ -26,35 +26,22 @@
 
 ---
 
-## B2. 工程介面 GitHub 寫回 JSON 規劃（〈已定案〉— user 2026-12-11 15:37 回「1A／build開工／推」）
+## B2. 工程介面 GitHub 寫回 JSON（〈已定案〉— user 2026-12-11 15:37 回「1A／build開工／推」）
 
-- 緣起: GitHub Pages/Actions 不提供互動後端 → 靜態站內設工程頁，user 登 GitHub 身分經 REST API 直寫 repo JSON；commit 觸發 `static.yml` 重建部署。零後端、零付費（守最高紅線）。
-- 範圍（user 2026-12-11 定：**全部以後可能互動皆納入**）:
-  1. `src/data/webcams.json`：鏡頭增刪改（name/座標/stream/tags/region/county）。
-  2. 氣象校正邊界：現為 `mapLayers.ts` `DEFAULT_CALIBRATION_BOUNDS` TS 常數 → 須抽 JSON（如 `src/data/calibration.json`）方可寫回；`CalibrationDrawer` 由「複製 JSON」升級「寫回 repo」。
-  3. 未來道路 CCTV 靜態表（`public/cctv-roads.json`，待辦 1 產出後）：單支停用/改名/修座標。
-  4. 通用 JSON 編輯：新資料檔登錄白名單＋schema 即可編輯。
-  - 排除: `public/health.json`（巡檢 bot 專屬，避衝突）；code/config/workflow 檔禁經工程頁寫。
-- 架構草案:
-  - 入口 `?debug=admin`，`React.lazy` 動態載入（比照 `CalibrationDrawer`，不進主 bundle）。
-  - 認證: Fine-grained PAT（單 repo、`Contents: Read and write`、設到期日）；存 `sessionStorage`/記憶體，禁 `localStorage`。否決 OAuth Web Flow：token 交換需 client secret 且端點無 CORS → 必後端。
-  - 寫入: `GET contents` 取 `sha` → 前端 schema 驗證（純函式放 `src/core/`＋Vitest）→ `PUT contents`（base64 UTF-8）；sha 衝突（409/422）→ 重讀＋顯示 diff＋user 確認再寫。多檔改走 Git Data API（tree→commit→ref）合單 commit，避多次部署。
-  - 生效: commit → Actions build/deploy 數分鐘；UI 輪詢 Actions runs API 顯示部署狀態。
-  - 安全: 工程頁禁載第三方 script（降 XSS 竊 PAT 面）。
-- user 裁定（2026-12-11）:
-  1. **原 1C 修憲改撤回，user 2026-12-11 改選「不修憲」方案**：理由＝`AGENTS.md` 約束 AI agent，user 經工程頁人工寫入非 agent 行為，不受 §4 日誌規則拘束。落地（`[build]` 時做）：`README.md` 寫工程頁用法（僅功能說明，禁規劃/待辦）；`COMPONENT_MAP.md` 登契約「`[maintain] 工程介面更新 <檔名>` commit＝user 本人資料改動，接手 agent 免審、免補日誌」＋紅線「agent 一律禁操作工程頁（含瀏覽器代操）」。
-  2. **2A 直寫 `main`**（即時生效，不經 PR）。
-- 衍生紅線（草案）: 白名單檔清單須登錄 `COMPONENT_MAP.md`；commit message 固定 `[maintain] 工程介面更新 <檔名>` 供 agent 接手時 `git log` 辨識。
-- JSON 格式草案（agent 2026-12-11 擬，待 user 確認）:
-  1. `src/data/webcams.json`：**沿用現行頂層陣列＋`Webcam` 型別不改**（`src/types/webcam.ts`；App/巡檢腳本直接讀，改外層會破壞相容）。欄位: `id`（kebab-case 唯一、建後禁改＝釘選/健康檢查 key）、`name`、`level` 0–4、`lat` 21.5–26.5、`lng` 118–123、`region` 5 值、`county`、`tags[]`、`stream{provider,videoId,backupVideoIds[],url?}`。選配新增 `enabled?: boolean`（軟停用免刪）。
-  2. `src/data/calibration.json`（新）：鍵固定 `radar/rainfall/sat1350/sat800/sfc`，值 `[[南,西],[北,東]]`，須 南<北、西<東；`mapLayers.ts` 改 import 此檔。
-  3. `public/cctv-overrides.json`（新）：道路 CCTV 主表由離線腳本定期重建，工程頁**禁直改主表**（重建即覆蓋），改寫覆寫檔 `{ "<cctvId>": { "enabled"?, "name"?, "lat"?, "lng"?, "note"? } }`，前端載入時合併。
-  4. 白名單登錄: 檔路徑＋schema 驗證函式對應表放 `src/core/`（純函式＋Vitest），工程頁只能寫表內檔。
-- CCTV 與 YT 清單（user 裁 1A）: **型別統一（同 `Webcam`/`provider` 判別）、檔案分開**；CCTV 主表獨立拆檔按需載入；工程頁提供「加入精選」把單支 CCTV 複製進 `webcams.json`（`provider: "mjpeg"`）上影片牆。
-- 狀態: 〈已定案〉，`[build]` 分步實作。
+- 裁定摘要: 範圍＝全部可能互動（鏡頭清單／校正邊界／CCTV 修正檔）；PAT＋Contents API 直寫 `main`（2A）；不修憲，改 README＋COMPONENT_MAP 提示（user 本人 commit 免審、agent 禁操作工程頁）；CCTV 與 YT 型別統一、檔案分開＋加入精選（1A）。
+- 已定案契約與格式全文: `COMPONENT_MAP.md` §一.4（勿在此重複）。
+- 剩餘項: (1)「加入精選」UI、(2) 前端載入 `cctv-overrides.json` 合併 — 皆待 CCTV 主表（A 區待辦 1）落地後做。
+
 ---
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-12-11 15:42 [build] Claude Code
+
+- 完成了什麼: B2 主體實作：`calibration.json` 抽檔；`adminSchema.ts` 3 檔驗證＋白名單＋`formatJson`；`githubContents.ts`；`?debug=admin` `AdminPanel`（lazy）；`enabled` 軟停用（App 濾除、巡檢略過非 YT）；`cctv-overrides.json` 空檔；演算法測試改凍結快照；README 用法＋COMPONENT_MAP 契約。為何改：見 COMPONENT_MAP §一.4。
+- 驗證方式: `tsc` OK；`npm test` 27/27；`npm run build` AdminPanel 獨立 chunk 16 KB；Playwright（mock api.github.com）驗壞權杖擋、格式錯誤提示、409 衝突→覆蓋、commit 前綴與 `main`、PAT 僅 sessionStorage。未對真 GitHub 寫入。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e5f0be0..HEAD`，重點 PAT 存放、白名單邊界、測試改快照是否弱化、首寫尾零 diff。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。未做：「加入精選」與 overrides 合併（待 CCTV 主表）。
+- 地雷警告: 首次寫回 webcams.json 尾零數字變動屬預期。
 
 ### 2026-12-11 15:37 [build] Claude Code
 
