@@ -4,10 +4,10 @@
 
 ## A. 目前狀態（每次交接必更新）
 
-- 目前階段: **[build]**
-- 最後更新: 2026-12-03 14:44 / 當時階段: build
-- 交接基準 commit: 0a5f857 [maintain] 自動巡檢更新鏡頭健康狀態
-- 進行中任務: v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
+- 目前階段: **[plan]**（user 於 2026-12-11 15:28 指示切換）
+- 最後更新: 2026-12-11 15:28 / 當時階段: plan
+- 交接基準 commit: e5f0be0 [maintain] 自動巡檢更新鏡頭健康狀態
+- 進行中任務: **B2 工程介面寫回 JSON 規劃草案待 user 裁定（見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
   2. **多串流播放器擴充**：於 `VideoCard.tsx`、`FocusTheaterModal.tsx` 依 `stream.provider` 分流，補上 MJPEG 元件（縮圖優先、開播 `<img src>`、卸載清 `src=''` 釋放連線防佔滿同網域連線上限）與必要時 HLS 支援，外連亦改依 `provider` 導向。
@@ -26,7 +26,35 @@
 
 ---
 
+## B2. 工程介面 GitHub 寫回 JSON 規劃（草案，**未定案**；動碼前須 user 標〈已定案〉）
+
+- 緣起: GitHub Pages/Actions 不提供互動後端 → 靜態站內設工程頁，user 登 GitHub 身分經 REST API 直寫 repo JSON；commit 觸發 `static.yml` 重建部署。零後端、零付費（守最高紅線）。
+- 範圍（user 2026-12-11 定：**全部以後可能互動皆納入**）:
+  1. `src/data/webcams.json`：鏡頭增刪改（name/座標/stream/tags/region/county）。
+  2. 氣象校正邊界：現為 `mapLayers.ts` `DEFAULT_CALIBRATION_BOUNDS` TS 常數 → 須抽 JSON（如 `src/data/calibration.json`）方可寫回；`CalibrationDrawer` 由「複製 JSON」升級「寫回 repo」。
+  3. 未來道路 CCTV 靜態表（`public/cctv-roads.json`，待辦 1 產出後）：單支停用/改名/修座標。
+  4. 通用 JSON 編輯：新資料檔登錄白名單＋schema 即可編輯。
+  - 排除: `public/health.json`（巡檢 bot 專屬，避衝突）；code/config/workflow 檔禁經工程頁寫。
+- 架構草案:
+  - 入口 `?debug=admin`，`React.lazy` 動態載入（比照 `CalibrationDrawer`，不進主 bundle）。
+  - 認證: Fine-grained PAT（單 repo、`Contents: Read and write`、設到期日）；存 `sessionStorage`/記憶體，禁 `localStorage`。否決 OAuth Web Flow：token 交換需 client secret 且端點無 CORS → 必後端。
+  - 寫入: `GET contents` 取 `sha` → 前端 schema 驗證（純函式放 `src/core/`＋Vitest）→ `PUT contents`（base64 UTF-8）；sha 衝突（409/422）→ 重讀＋顯示 diff＋user 確認再寫。多檔改走 Git Data API（tree→commit→ref）合單 commit，避多次部署。
+  - 生效: commit → Actions build/deploy 數分鐘；UI 輪詢 Actions runs API 顯示部署狀態。
+  - 安全: 工程頁禁載第三方 script（降 XSS 竊 PAT 面）。
+- 待 user 裁定:
+  1. 工程頁 commit 不經本機 `scripts/hooks`，且 `AGENTS.md` §4 豁免僅含憲法同步與 bot 生成檔 → 人工 JSON 改動須合規路線：(A) 寫入 `admin/*` 分支＋開 PR，agent 審後合併補日誌；(B) 同一 commit 自動附 `LLM_MEMORY.md` 一行日誌；(C) 修憲新增豁免（需 user 明示）。
+  2. 寫入目標分支: 直寫 `main`（即時生效）或經 PR（多一步、可審）。
+
+---
+
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-12-11 15:28 [plan] Claude Code
+
+- 完成了什麼: user 指示切 `[plan]`，並定工程介面寫回 JSON 範圍為「全部以後可能互動」；新增 B2 規劃草案（PAT＋Contents API、範圍 4 項、合規待決 2 項）。無待審，覆寫基準 `e5f0be0`（`d6b314b`/`077c595` 為純憲法同步免審）。
+- 驗證方式: 未驗證（純規劃，未動 code）；`grep` 確認 `webcams.json` 為 `App.tsx:3` build-time import、校正邊界為 `mapLayers.ts:56` TS 常數。
+- 下一個 agent 該做什麼: 等 user 裁定 B2 待決 1（A/B/C）與 2；裁定後補完 B2 並請 user 標〈已定案〉再切 `[build]`。
+- 地雷警告: 雲端容器 fresh clone 時 `core.hooksPath` 為空，本 session 再設 `scripts/hooks`＋`chmod +x`。
 
 ### 2026-12-03 14:44 [build] Claude Code
 
