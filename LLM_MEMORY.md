@@ -5,9 +5,9 @@
 ## A. 目前狀態（每次交接必更新）
 
 - 目前階段: **[build]**（user 於 2026-12-11 15:37 指示「build開工」）
-- 最後更新: 2026-12-11 15:42 / 當時階段: build
+- 最後更新: 2026-12-11 16:01 / 當時階段: build
 - 交接基準 commit: e5f0be0 [maintain] 自動巡檢更新鏡頭健康狀態
-- 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，主體已實作待 new session 審閱；「加入精選」與 CCTV 修正檔合併待 CCTV 主表落地，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
+- 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，主體已實作並合併 main（user 豁免審閱）；「加入精選」與 CCTV 修正檔合併待 CCTV 主表落地，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
   2. **多串流播放器擴充**：於 `VideoCard.tsx`、`FocusTheaterModal.tsx` 依 `stream.provider` 分流，補上 MJPEG 元件（縮圖優先、開播 `<img src>`、卸載清 `src=''` 釋放連線防佔滿同網域連線上限）與必要時 HLS 支援，外連亦改依 `provider` 導向。
@@ -40,7 +40,7 @@
 
 - 完成了什麼: B2 主體實作：`calibration.json` 抽檔；`adminSchema.ts` 3 檔驗證＋白名單＋`formatJson`；`githubContents.ts`；`?debug=admin` `AdminPanel`（lazy）；`enabled` 軟停用（App 濾除、巡檢略過非 YT）；`cctv-overrides.json` 空檔；演算法測試改凍結快照；README 用法＋COMPONENT_MAP 契約。為何改：見 COMPONENT_MAP §一.4。
 - 驗證方式: `tsc` OK；`npm test` 27/27；`npm run build` AdminPanel 獨立 chunk 16 KB；Playwright（mock api.github.com）驗壞權杖擋、格式錯誤提示、409 衝突→覆蓋、commit 前綴與 `main`、PAT 僅 sessionStorage。未對真 GitHub 寫入。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e5f0be0..HEAD`，重點 PAT 存放、白名單邊界、測試改快照是否弱化、首寫尾零 diff。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。未做：「加入精選」與 overrides 合併（待 CCTV 主表）。
+- 下一個 agent 該做什麼: 使用者於 2026-12-11 16:01 明示豁免本次審閱（「直接併 MAIN，只有我在用」），已合併 PR #2 至 `main`。待 user 實機點測 `?debug=admin`（真 PAT 寫入未驗證）；未做：「加入精選」與 overrides 合併（待 CCTV 主表）。
 - 地雷警告: 首次寫回 webcams.json 尾零數字變動屬預期。
 
 ### 2026-12-11 15:37 [build] Claude Code
