@@ -4,10 +4,10 @@
 
 ## A. 目前狀態（每次交接必更新）
 
-- 目前階段: **[plan]**（user 於 2026-12-11 15:28 指示切換）
-- 最後更新: 2026-12-11 15:28 / 當時階段: plan
+- 目前階段: **[build]**（user 於 2026-12-11 15:37 指示「build開工」）
+- 最後更新: 2026-12-11 15:37 / 當時階段: build
 - 交接基準 commit: e5f0be0 [maintain] 自動巡檢更新鏡頭健康狀態
-- 進行中任務: **B2 工程介面寫回 JSON 規劃（裁定齊，待 user 定案切 build，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
+- 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，[build] 實作中，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
   2. **多串流播放器擴充**：於 `VideoCard.tsx`、`FocusTheaterModal.tsx` 依 `stream.provider` 分流，補上 MJPEG 元件（縮圖優先、開播 `<img src>`、卸載清 `src=''` 釋放連線防佔滿同網域連線上限）與必要時 HLS 支援，外連亦改依 `provider` 導向。
@@ -26,7 +26,7 @@
 
 ---
 
-## B2. 工程介面 GitHub 寫回 JSON 規劃（草案，**未定案**；動碼前須 user 標〈已定案〉）
+## B2. 工程介面 GitHub 寫回 JSON 規劃（〈已定案〉— user 2026-12-11 15:37 回「1A／build開工／推」）
 
 - 緣起: GitHub Pages/Actions 不提供互動後端 → 靜態站內設工程頁，user 登 GitHub 身分經 REST API 直寫 repo JSON；commit 觸發 `static.yml` 重建部署。零後端、零付費（守最高紅線）。
 - 範圍（user 2026-12-11 定：**全部以後可能互動皆納入**）:
@@ -50,10 +50,18 @@
   2. `src/data/calibration.json`（新）：鍵固定 `radar/rainfall/sat1350/sat800/sfc`，值 `[[南,西],[北,東]]`，須 南<北、西<東；`mapLayers.ts` 改 import 此檔。
   3. `public/cctv-overrides.json`（新）：道路 CCTV 主表由離線腳本定期重建，工程頁**禁直改主表**（重建即覆蓋），改寫覆寫檔 `{ "<cctvId>": { "enabled"?, "name"?, "lat"?, "lng"?, "note"? } }`，前端載入時合併。
   4. 白名單登錄: 檔路徑＋schema 驗證函式對應表放 `src/core/`（純函式＋Vitest），工程頁只能寫表內檔。
-- 狀態: 2 項裁定齊，**待 user 標 B2〈已定案〉並切 `[build]`**。
+- CCTV 與 YT 清單（user 裁 1A）: **型別統一（同 `Webcam`/`provider` 判別）、檔案分開**；CCTV 主表獨立拆檔按需載入；工程頁提供「加入精選」把單支 CCTV 複製進 `webcams.json`（`provider: "mjpeg"`）上影片牆。
+- 狀態: 〈已定案〉，`[build]` 分步實作。
 ---
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-12-11 15:37 [build] Claude Code
+
+- 完成了什麼: user 裁 CCTV/YT「型別統一、檔案分開＋加入精選」（1A），回「build開工」→ B2 標〈已定案〉、切 `[build]`；B2 補 JSON 格式草案。
+- 驗證方式: 未驗證（純記憶檔）。
+- 下一個 agent 該做什麼: 依 B2 分步實作（calibration.json 抽檔→schema 驗證→Contents API client→`?debug=admin` 工程頁→README/COMPONENT_MAP 契約）。
+- 地雷警告: 無。
 
 ### 2026-12-11 15:28 [plan] Claude Code
 
