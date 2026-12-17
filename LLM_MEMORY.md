@@ -5,8 +5,8 @@
 ## A. 目前狀態（每次交接必更新）
 
 - 目前階段: **[build]**
-- 最後更新: 2026-12-03 14:44 / 當時階段: build
-- 交接基準 commit: 0a5f857 [maintain] 自動巡檢更新鏡頭健康狀態
+- 最後更新: 2026-12-17 11:04 / 當時階段: build
+- 交接基準 commit: e5f0be0 [maintain] 自動巡檢更新鏡頭健康狀態
 - 進行中任務: v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
@@ -27,6 +27,13 @@
 ---
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-12-17 11:04 [build] Claude Code (Opus 5.5)
+
+- 完成了什麼: 自母倉 `Andy_AI_AGENT_WorkFlow` 同步模板 6 雙 hook 至 `hook-rev: 1`（D52 五檢：日誌時間、鎖定區保護、md 相對連結、韓文、已刪字串殘留；缺 perl 自動略過）；`AGENTS.md` 未變（仍 v21）。經 `workflow_upgrade.py --apply`。
+- 驗證方式: 本倉 hook 與母倉 `cmp` byte 一致；母倉 `run_tests.py` 5/5 PASS（hooks 87）。使用者已審閱結案（母倉 user 2026-12-17 11:03「我看過 直接部屬」）。
+- 下一個 agent 該做什麼: 無。若 D52 誤擋：修內容或改走 `[plan]`，禁 `--no-verify`；誤報回報母倉（D52 步驟⑤試行 2 週統計）。
+- 地雷警告: 新 hook 依賴 perl（macOS/Git for Windows 內建）。
 
 ### 2026-12-03 14:44 [build] Claude Code
 

@@ -1,5 +1,6 @@
 #!/bin/sh
 # 強制要求每次 commit 都要更新「管轄該異動檔案的那份 LLM_MEMORY.md」（見 AGENTS.md §0／§4）；
+# hook-rev: 1（模板 6 修訂號，與 Playbook-Version 獨立；workflow_upgrade.py 依此升級標準 hook）
 # 唯一狹義自動豁免（v19／D45）：某工作流根目錄本次僅改動 AGENTS.md／CLAUDE.md／GEMINI.md（純憲法同步）時免改該層 LLM_MEMORY.md；
 # 只要同目錄混改任何其他檔案，該他檔仍會觸發硬擋。
 #
@@ -42,6 +43,376 @@ is_exempt_const_file() {
   return 1
 }
 
+# ---------------------------------------------------------------------------
+# D52 機械檢查（2026-12-11 定案 2A＋3A＋R1～R4）：只看本次 staged 新增／異動內容。
+#   檢1 日誌時間：LLM_MEMORY.md〈交接日誌〉區新增 `### YYYY-MM-DD HH:MM` 標題晚於現在 +2 min → 擋；
+#       早於現在 >3 h → 警告。時間一律台北（POSIX `TZ=UTC-8`，免 zoneinfo；雲端容器 UTC 亦正確）。
+#       同 commit 刪除行已有之同一標題（封存搬移／merge 衝突手解）排除。
+#   檢3 md 相對連結：新增行連結目標檔不存在 → 擋（以 index 檔單逐字比對，macOS 不分大小寫亦抓得到）；
+#       `#錨點` 對不上標題 → 僅警告（GitHub 中文 slug 規則複雜）。排除 code fence／inline code／
+#       ARCHIVE.md（逐字封存）／外部 URL／跳出 repo 根之 `../`；解 `%20` 與 `<>`。
+#       另：本次刪除或改名 `.md` 時，全倉（ARCHIVE.md 除外）搜仍指向舊路徑之連結 → 擋。
+#   檢4 異常文字：新增行含韓文（U+1100–11FF、U+3130–318F、U+AC00–D7AF）→ 警告；日文假名不檢。
+#   檢5 已刪字串殘留：刪除行內 >=6 字之引號字串（"…" '…' `…` 「…」 “…”）本次未再新增、
+#       卻仍出現於任一 `*.md`（ARCHIVE.md 除外）→ 警告（啟發式，永不擋）。
+#   檢2（鎖定決策保護）需 commit tag，置於 commit-msg。
+# 依賴 perl（macOS/Linux 內建、Git for Windows 附帶）；缺 perl 時四檢略過並印 1 行警告，不擋 commit。
+# 擋下時請修正內容再 commit；禁 `--no-verify`（AGENTS.md §4）。
+# 已知限制：檔名含 " \ 換行者路徑解析不保證（同上方記憶檔檢查）；`--amend` 僅檢相對 HEAD 之差異。
+# ---------------------------------------------------------------------------
+d52_checks() {
+  if ! command -v perl >/dev/null 2>&1; then
+    echo "警告（D52）：找不到 perl，日誌時間／md 連結／韓文／已刪字串四檢略過（不擋 commit）。" >&2
+    return 0
+  fi
+  D52_NOW=$(TZ=UTC-8 date '+%Y-%m-%d %H:%M:%S')
+  export D52_NOW
+  perl - <<'D52_PRE_COMMIT'
+use strict;
+use warnings;
+use utf8;
+use Encode qw(decode);
+use Time::Local qw(timegm);
+binmode STDERR, ':encoding(UTF-8)';
+
+my $LIMIT = 10;
+
+sub dec { my $b = shift; return defined $b ? decode('UTF-8', $b) : undef; }
+
+sub git_raw {
+  my @cmd = ('git', '-c', 'core.quotePath=false', @_);
+  open(my $fh, '-|', @cmd) or return undef;
+  binmode $fh;
+  local $/;
+  my $out = <$fh>;
+  close $fh;
+  return undef if $?;
+  return defined $out ? $out : '';
+}
+
+sub unquote_path {
+  my $p = shift;
+  $p =~ s/\t\z//;
+  if ($p =~ /\A"(.*)"\z/s) {
+    $p = $1;
+    $p =~ s/\\([0-7]{3}|.)/length($1) == 3 ? chr(oct($1)) : ($1 eq 'n' ? "\n" : $1 eq 't' ? "\t" : $1)/ge;
+  }
+  return $p;
+}
+
+sub base_name { my $p = shift; $p =~ s{.*/}{}; return $p; }
+sub dir_name { my $p = shift; return ($p =~ m{\A(.*)/[^/]*\z}) ? $1 : ''; }
+sub is_md { return $_[0] =~ /\.md\z/i; }
+sub is_archive { return base_name($_[0]) eq 'ARCHIVE.md'; }
+
+# --- 解析 staged diff（U0）：每檔記錄新增行（新檔行號）與刪除行（舊檔行號） ---
+my $raw = git_raw('diff', '--cached', '-U0', '--no-color', '--no-ext-diff', '--no-textconv',
+  '-M', '--src-prefix=a/', '--dst-prefix=b/', '--diff-filter=ACMRD');
+exit 0 unless defined $raw;
+my @files;
+my $cur;
+my ($on, $nn) = (0, 0);
+for my $line (split /\n/, $raw) {
+  if ($line =~ /\Adiff --git /) {
+    $cur = { old => undef, new => undef, add => [], del => [], hdr => 1 };
+    push @files, $cur;
+    next;
+  }
+  next unless $cur;
+  if ($cur->{hdr}) {
+    if ($line =~ /\A--- (.*)\z/) {
+      my $p = unquote_path($1);
+      $cur->{old} = ($p eq '/dev/null') ? undef : dec($p =~ s{\Aa/}{}r);
+    } elsif ($line =~ /\A\+\+\+ (.*)\z/) {
+      my $p = unquote_path($1);
+      $cur->{new} = ($p eq '/dev/null') ? undef : dec($p =~ s{\Ab/}{}r);
+    } elsif ($line =~ /\Arename from (.*)\z/) {
+      $cur->{old} = dec(unquote_path($1));
+    } elsif ($line =~ /\Arename to (.*)\z/) {
+      $cur->{new} = dec(unquote_path($1));
+    } elsif ($line =~ /\Adeleted file mode/) {
+      $cur->{deleted} = 1;
+    }
+  }
+  if ($line =~ /\A@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/) {
+    $cur->{hdr} = 0;
+    ($on, $nn) = ($1, $2);
+    next;
+  }
+  next if $cur->{hdr};
+  my $c = substr($line, 0, 1);
+  my $t = dec(substr($line, 1));
+  $t =~ s/\r\z//;
+  if ($c eq '+') { push @{ $cur->{add} }, [$nn++, $t]; }
+  elsif ($c eq '-') { push @{ $cur->{del} }, [$on++, $t]; }
+}
+
+# --- index（staged）內容 ---
+my %blob_of;
+my $ls = git_raw('ls-files', '-s', '-z');
+if (defined $ls) {
+  for my $rec (split /\0/, $ls) {
+    next unless $rec =~ /\A\d+ ([0-9a-f]+) 0\t(.*)\z/s;
+    $blob_of{ dec($2) } = $1;
+  }
+}
+my %dir_in_index;
+for my $p (keys %blob_of) {
+  my $d = $p;
+  while ($d =~ s{/[^/]*\z}{}) { last if $dir_in_index{$d}++; }
+}
+my %content_cache;
+sub index_lines {
+  my $p = shift;
+  return $content_cache{$p} if exists $content_cache{$p};
+  my $sha = $blob_of{$p};
+  my $b = defined $sha ? git_raw('cat-file', 'blob', $sha) : undef;
+  my @l = defined $b ? map { s/\r\z//r } split(/\n/, dec($b), -1) : ();
+  return $content_cache{$p} = \@l;
+}
+
+# fence 判定：回傳每行（1-based）是否位於 code fence 內（含圍籬行本身）
+sub fence_flags {
+  my $lines = shift;
+  my @in = (0);
+  my ($open, $ch, $len) = (0, '', 0);
+  for my $l (@$lines) {
+    if (!$open && $l =~ /\A {0,3}(\x60{3,}|~{3,})/) {
+      ($open, $ch, $len) = (1, substr($1, 0, 1), length $1);
+      push @in, 1;
+      next;
+    }
+    if ($open) {
+      push @in, 1;
+      if ($l =~ /\A {0,3}(\x60+|~+)\s*\z/ && substr($1, 0, 1) eq $ch && length($1) >= $len) { $open = 0; }
+      next;
+    }
+    push @in, 0;
+  }
+  return \@in;
+}
+
+sub strip_inline_code {
+  my $l = shift;
+  $l =~ s/(\x60+)(.+?)\1//g;
+  return $l;
+}
+
+sub url_decode {
+  my $s = shift;
+  my $b = Encode::encode('UTF-8', $s);
+  $b =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/ge;
+  return dec($b);
+}
+
+# 回傳 [target, ...]（未解析之原始目標）
+sub find_links {
+  my $l = strip_inline_code(shift);
+  my @t;
+  while ($l =~ /!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(\s*(<[^>]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g) {
+    push @t, $1;
+  }
+  # 參考連結定義：排除 `[^註腳]:`；行尾僅容 title；目標須含 / . # 或包 <>，免把行首「[標籤]: 中文說明」誤當路徑。
+  if ($l =~ /\A {0,3}\[(?!\^)[^\]]+\]:\s*(<[^>]*>|\S+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\z/) {
+    my $d = $1;
+    push @t, $d if $d =~ /\A</ || $d =~ m{[/.#]};
+  }
+  return @t;
+}
+
+# 解析連結 → (repo 內路徑, 錨點)；外部／無法驗證者回傳空 list
+sub resolve_link {
+  my ($from, $target) = @_;
+  $target =~ s/\A<(.*)>\z/$1/;
+  return () if $target eq '';
+  return () if $target =~ m{\A[A-Za-z][A-Za-z0-9+.\-]*:} || $target =~ m{\A//};
+  my ($path, $anchor) = split /#/, $target, 2;
+  $path =~ s/\?.*\z//;
+  $anchor = defined $anchor ? url_decode($anchor) : '';
+  if ($path eq '') { return ($from, $anchor); }
+  $path = url_decode($path);
+  my @parts;
+  if ($path =~ s{\A/+}{}) { @parts = (); }
+  else { @parts = grep { $_ ne '' } split m{/}, dir_name($from); }
+  for my $seg (split m{/}, $path) {
+    next if $seg eq '' || $seg eq '.';
+    if ($seg eq '..') { return () unless @parts; pop @parts; next; }
+    push @parts, $seg;
+  }
+  return () unless @parts;
+  return (join('/', @parts), $anchor);
+}
+
+sub path_exists { my $p = shift; return exists $blob_of{$p} || exists $dir_in_index{$p}; }
+
+my %slug_cache;
+sub slugs_of {
+  my $p = shift;
+  return $slug_cache{$p} if $slug_cache{$p};
+  my $lines = index_lines($p);
+  my $fence = fence_flags($lines);
+  my (%s, %seen);
+  for my $i (0 .. $#$lines) {
+    my $l = $lines->[$i];
+    while ($l =~ /<a\s[^>]*(?:name|id)\s*=\s*["']([^"']+)["']/gi) { $s{lc $1} = 1; }
+    next if $fence->[$i + 1];
+    next unless $l =~ /\A {0,3}#{1,6}\s+(.*?)\s*#*\s*\z/;
+    my $h = lc $1;
+    $h =~ s/<[^>]*>//g;
+    $h =~ s/[^\p{L}\p{M}\p{N}\p{Pc} \-]//g;
+    $h =~ s/ /-/g;
+    my $n = $seen{$h}++;
+    $s{ $n ? "$h-$n" : $h } = 1;
+  }
+  return $slug_cache{$p} = \%s;
+}
+
+my (@errs, @warns);
+
+# ===== 檢1：日誌時間 =====
+my %deleted_heading;
+for my $f (@files) {
+  for my $d (@{ $f->{del} }) {
+    (my $h = $d->[1]) =~ s/\s+\z//;
+    $deleted_heading{$h} = 1 if $h =~ /\A###\s+\d{4}-\d\d-\d\d\s+\d\d:\d\d/;
+  }
+}
+my $now = $ENV{D52_NOW} || '';
+my $now_e;
+if ($now =~ /\A(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)\z/) {
+  $now_e = eval { timegm($6, $5, $4, $3, $2 - 1, $1) };
+}
+if (defined $now_e) {
+  for my $f (@files) {
+    next unless defined $f->{new} && base_name($f->{new}) eq 'LLM_MEMORY.md' && @{ $f->{add} };
+    my $lines = index_lines($f->{new});
+    my @in_log = (0);
+    my $sec = 0;
+    for my $l (@$lines) {
+      if ($l =~ /\A##\s/ && $l !~ /\A###/) { $sec = ($l =~ /交接日誌/) ? 1 : 0; }
+      push @in_log, $sec;
+    }
+    for my $a (@{ $f->{add} }) {
+      my ($n, $t) = @$a;
+      next unless $in_log[$n];
+      next unless $t =~ /\A###\s+(\d{4})-(\d\d)-(\d\d)\s+(\d\d):(\d\d)(?!\d)/;
+      (my $h = $t) =~ s/\s+\z//;
+      next if $deleted_heading{$h};
+      my $e = eval { timegm(0, $5, $4, $3, $2 - 1, $1) };
+      if (!defined $e) { push @warns, "檢1 日誌時間：$f->{new}:$n 標題日期無效：$h"; next; }
+      if ($e - $now_e > 120) {
+        push @errs, "檢1 日誌時間：$f->{new}:$n 標題晚於現在（台北 " . substr($now, 0, 16) . "）超過 2 min：$h（請用系統時間，勿猜）";
+      } elsif ($now_e - $e > 3 * 3600) {
+        push @warns, "檢1 日誌時間：$f->{new}:$n 標題早於現在（台北 " . substr($now, 0, 16) . "）超過 3 h：$h";
+      }
+    }
+  }
+}
+
+# ===== 檢3：md 相對連結 =====
+my %reported;
+for my $f (@files) {
+  my $p = $f->{new};
+  next unless defined $p && is_md($p) && !is_archive($p) && @{ $f->{add} };
+  my $fence = fence_flags(index_lines($p));
+  for my $a (@{ $f->{add} }) {
+    my ($n, $t) = @$a;
+    next if $fence->[$n];
+    for my $target (find_links($t)) {
+      my ($rp, $anchor) = resolve_link($p, $target);
+      next unless defined $rp;
+      if (!path_exists($rp)) {
+        push @errs, "檢3 md 連結：$p:$n 目標不存在：$target" unless $reported{"$p:$n:$target"}++;
+        next;
+      }
+      next if $anchor eq '' || !is_md($rp) || !exists $blob_of{$rp};
+      next if slugs_of($rp)->{ lc $anchor };
+      push @warns, "檢3 md 錨點：$p:$n 錨點對不上標題（僅警告）：$target";
+    }
+  }
+}
+my %removed;
+for my $f (@files) {
+  next unless defined $f->{old} && is_md($f->{old});
+  next if defined $f->{new} && $f->{new} eq $f->{old};
+  $removed{ $f->{old} } = 1 unless exists $blob_of{ $f->{old} };
+}
+if (%removed) {
+  for my $p (sort keys %blob_of) {
+    next unless is_md($p) && !is_archive($p);
+    my $lines = index_lines($p);
+    my $fence = fence_flags($lines);
+    for my $i (0 .. $#$lines) {
+      next if $fence->[$i + 1];
+      next unless index($lines->[$i], '](') >= 0 || $lines->[$i] =~ /\A {0,3}\[[^\]]+\]:/;
+      for my $target (find_links($lines->[$i])) {
+        my ($rp) = resolve_link($p, $target);
+        next unless defined $rp && $removed{$rp};
+        my $n = $i + 1;
+        push @errs, "檢3 md 連結：$p:$n 仍指向本次刪除／改名之檔：$target" unless $reported{"$p:$n:$target"}++;
+      }
+    }
+  }
+}
+
+# ===== 檢4：韓文 =====
+for my $f (@files) {
+  next unless defined $f->{new};
+  my $p = $f->{new};
+  for my $a (@{ $f->{add} }) {
+    next unless $a->[1] =~ /[\x{1100}-\x{11FF}\x{3130}-\x{318F}\x{AC00}-\x{D7AF}]/;
+    push @warns, "檢4 異常文字：$p:$a->[0] 新增行含韓文：" . substr($a->[1], 0, 60);
+  }
+}
+
+# ===== 檢5：已刪字串殘留（啟發式，永不擋） =====
+my $added_all = join("\n", map { map { $_->[1] } @{ $_->{add} } } @files);
+my %cand;
+for my $f (@files) {
+  for my $d (@{ $f->{del} }) {
+    my $t = $d->[1];
+    while ($t =~ /"([^"]{6,}?)"|'([^']{6,}?)'|\x60([^\x60]{6,}?)\x60|「([^」]{6,}?)」|“([^”]{6,}?)”/g) {
+      my $s = defined $1 ? $1 : defined $2 ? $2 : defined $3 ? $3 : defined $4 ? $4 : $5;
+      next if $s =~ /\A\s*\z/ || length($s) > 200;
+      next if index($added_all, $s) >= 0;
+      $cand{$s} = 1;
+    }
+  }
+}
+if (%cand) {
+  my %hit;
+  for my $p (sort keys %blob_of) {
+    next unless is_md($p) && !is_archive($p);
+    my $lines = index_lines($p);
+    for my $i (0 .. $#$lines) {
+      for my $s (keys %cand) {
+        next if $hit{$s};
+        $hit{$s} = "$p:" . ($i + 1) if index($lines->[$i], $s) >= 0;
+      }
+    }
+    last if keys(%hit) == keys(%cand);
+  }
+  for my $s (sort keys %hit) {
+    push @warns, "檢5 已刪字串殘留：「$s」已自刪除行移除，但仍見於 $hit{$s}（啟發式，僅提醒）";
+  }
+}
+
+for my $i (0 .. $#warns) {
+  if ($i >= $LIMIT) { print STDERR "警告（D52）…另 " . (@warns - $LIMIT) . " 項略\n"; last; }
+  print STDERR "警告（D52）$warns[$i]\n";
+}
+for my $i (0 .. $#errs) {
+  if ($i >= $LIMIT) { print STDERR "錯誤（D52）…另 " . (@errs - $LIMIT) . " 項略\n"; last; }
+  print STDERR "錯誤（D52）$errs[$i]\n";
+}
+if (@errs) {
+  print STDERR "錯誤（D52）：請修正上列內容後再 commit；禁用 --no-verify（AGENTS.md §4）。\n";
+  exit 1;
+}
+exit 0;
+D52_PRE_COMMIT
+}
+
 dirs=$(
   git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRD |
   while IFS= read -r f; do
@@ -81,7 +452,8 @@ required=$(
   done | sort -u
 )
 
-[ -z "$required" ] && exit 0
+# 無管轄記憶檔要求時仍須跑 D52 機械檢查
+[ -z "$required" ] && { d52_checks; exit $?; }
 
 missing=""
 blocked=""
@@ -117,3 +489,7 @@ if [ -n "$missing" ]; then
   echo "請先依 AGENTS.md §0 更新〈交接日誌〉與〈目前狀態〉再 commit。" >&2
   exit 1
 fi
+
+# 記憶檔檢查通過後接 D52 機械檢查（訊息以「（D52）」前綴區分）
+d52_checks
+exit $?
