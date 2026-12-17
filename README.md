@@ -40,6 +40,18 @@ npm run build     # 型別檢查並編譯靜態成品至 ./dist
 npm run check:webcams  # 執行全數鏡頭健康巡檢
 ```
 
+## 🔧 工程介面（線上改資料）
+
+網址加 `?debug=admin`（如 `https://lee18-in.github.io/taiwan_web_cam/?debug=admin`）開工程頁，免本機環境直接改資料，存檔即 commit 至 `main` 並自動重新部署（約數分鐘）。
+
+- **登入**：GitHub → Settings → Developer settings → Fine-grained tokens 建權杖；Repository access 只選本 repo；Permissions：`Contents` Read and write、`Actions` Read-only（看部署進度用，可不開）；務必設到期日。權杖只存於該分頁，關閉即清除。
+- **可改檔案**（白名單，其餘一律不可寫）：
+  - `src/data/webcams.json`：鏡頭清單。暫停某支設 `"enabled": false`；`id` 建立後勿改（觀眾釘選依此）。精選道路 CCTV 用 `"provider": "mjpeg"`＋`https://` 的 `stream.url`、`videoId` 填 `""`。
+  - `src/data/calibration.json`：氣象疊圖邊界 `[[南, 西], [北, 東]]`；可先用校正工具調好，再按「匯入校正工具目前值」。
+  - `public/cctv-overrides.json`：道路 CCTV 修正（`enabled`／`name`／`lat`＋`lng`／`note`），不改官方主表。
+- **防呆**：存檔前驗證格式；刪除鏡頭需勾選確認；他人同時改過會提示選「載入最新版」或「用我的版本覆蓋」。
+- commit 訊息固定 `[maintain] 工程介面更新 <檔名>`。
+
 ## 🔗 資料來源與版權聲明
 
 - 即時影像播放清單來源：[台灣各地鏡頭君 YouTube Playlist](https://www.youtube.com/playlist?list=PLz7JwxFER5rzcxAcOO6Xf1cWtFwOJmZI4)

@@ -45,6 +45,16 @@
 | `sat800` | 衛星彩色／色調強化／黑白 `800` | `[[19.050, 115.935], [28.195, 126.055]]` |
 | `sfc` | 地面等壓天氣圖 `SFCcombo.jpg` | `[[-0.340, 80.630], [56.690, 167.995]]` |
 
+### 4. 工程介面寫回 JSON 契約（2026-12-11 定案，B2）
+- **入口**：`?debug=admin` → `src/components/dev/AdminPanel.tsx`（`React.lazy` 獨立 chunk）；驗證 `src/core/adminSchema.ts`（純函式＋`tests/unit/admin.test.ts`）；API `src/services/githubContents.ts`（Contents API 直寫 `main`，sha 衝突 409/422 → `GitHubConflictError`）。
+- **白名單（唯一可寫，新增須同步 `ADMIN_FILES` 與本表）**：`src/data/webcams.json`、`src/data/calibration.json`（`mapLayers.ts` `DEFAULT_CALIBRATION_BOUNDS` 來源）、`public/cctv-overrides.json`。禁 `public/health.json`（巡檢 bot 專屬）與任何 code/config/workflow。
+- **認證**：Fine-grained PAT（單 repo、Contents RW＋Actions RO），僅存 `sessionStorage`，禁 `localStorage`。否決 OAuth Web Flow（token 交換需 client secret 且無 CORS → 必後端，違零後端紅線）。
+- **治理契約（user 裁定不修憲）**：`[maintain] 工程介面更新 <檔名>` commit＝user 本人資料改動，非 agent 行為 → 接手 agent **免審、免補日誌、不當未記錄意圖**；**紅線：agent 一律禁操作工程頁（含瀏覽器代操）**，agent 改資料走一般 commit 流程。
+- **CCTV 與 YT（user 裁 1A）**：型別統一（`Webcam.stream.provider`）、檔案分開；精選 CCTV 以 `provider: "mjpeg"`＋`https://` url 複製進 `webcams.json`；CCTV 主表由腳本重建，人工修正只寫 `cctv-overrides.json`。
+- **格式**：`formatJson` 深度 <2 展開、更深單行內聯（比照既有手排）；首次寫回 `webcams.json` 僅尾零數字（如 `24.1370`→`24.137`）會變動。
+- **測試解耦**：演算法測試改讀 `tests/fixtures/webcams.fixture.json` 凍結快照；線上 `webcams.json` 只跑 schema 驗證 → 工程頁增刪鏡頭不致 CI 擋部署。
+- **巡檢**：`check-webcams.mjs` 只檢 `enabled !== false` 且 `provider === 'youtube'`；前端 `App.tsx` 濾除 `enabled: false`。
+
 ---
 
 ## 二、外部資源與環境驗證台帳（2026-11-20 實測）
@@ -58,7 +68,7 @@
 | **Open-Meteo API** | 多座標批次查詢 `200 OK`、CORS `*`、免 Key | 驅動動態風場 6×6 網格與每鏡頭即時風雨遙測，快取 10 分鐘。 |
 | **RainViewer API & Tilecache** | 過去 13 幀雷達路徑與 z6/z7 PNG 圖磚 `200 OK`、CORS `*`、背景全透明、免 Key | 作為預設 2 小時動態雨帶時間軸來源（`maxNativeZoom: 7`）。 |
 | **YouTube oEmbed (`scripts/check-webcams.mjs`)** | 實測 56/56 支鏡頭皆回傳 `HTTP 200`，耗時約 2 秒 | 搭配 `.github/workflows/webcam-health.yml` 每日自動巡檢輸出 `public/health.json`；執行期另由 YouTube Iframe API `onError` 遞補。 |
-| **Git Hooks & `.gitignore`** | `core.hooksPath=scripts/hooks`；`git check-ignore -v node_modules dist .env` 皆命中 `.gitignore` | 每次 commit 須同步更新 `LLM_MEMORY.md` 並守 §3 標籤，禁 `--no-verify`。 |
+| **Git Hooks & `.gitignore`** | `core.hooksPath=scripts/hooks`（雲端容器 fresh clone 時為空，每 session 須自檢重設）；`git check-ignore -v node_modules dist .env` 皆命中 `.gitignore` | 每次 commit 須同步更新 `LLM_MEMORY.md` 並守 §3 標籤，禁 `--no-verify`。 |
 
 ### 全台道路監視器（CCTV）外部資料源與本機密鑰實測台帳（2026-11-26 實測）
 
@@ -82,7 +92,7 @@
 - **本地環境**：Node.js `v26.13.1` / npm `11.20.0`（位於 `/opt/homebrew/bin`）。
 - **常用指令**：
   - 開發預覽：`npm run dev`
-  - 單元測試：`npm test`（Vitest，12 項核心測試）
+  - 單元測試：`npm test`（Vitest，27 項：核心 12＋工程介面 15）
   - 生產建置：`npm run build`（`tsc --noEmit && vite build`，輸出 `./dist` 含 `dist/legacy.html`）
   - 鏡頭巡檢：`npm run check:webcams`（更新 `public/health.json`）
 - **部署流程**：`.github/workflows/static.yml` 於 `main` push 自動執行 `npm ci → npm test → npm run build` 並將 `./dist` 部署至 GitHub Pages（Vite `base: '/taiwan_web_cam/'`）。

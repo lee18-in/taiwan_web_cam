@@ -69,7 +69,10 @@ async function checkSingleWebcam(cam) {
 
 async function main() {
   const raw = await fs.readFile(webcamsPath, 'utf-8');
-  const webcams = JSON.parse(raw);
+  // 僅巡檢啟用中 YouTube 鏡頭（精選 CCTV／軟停用者不走 oEmbed，避免誤判離線）
+  const webcams = JSON.parse(raw).filter(
+    (cam) => cam?.enabled !== false && (cam?.stream?.provider ?? 'youtube') === 'youtube'
+  );
 
   const statusById = {};
   let index = 0;

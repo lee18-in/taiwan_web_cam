@@ -27,6 +27,8 @@ export interface Webcam {
   county: string;
   tags: WebcamTag[];
   stream: WebcamStream;
+  /** 選配：false＝軟停用（工程頁可切換，不必刪除；id 保留） */
+  enabled?: boolean;
 }
 
 export interface CameraWeatherTelemetry {
@@ -55,3 +57,14 @@ export interface HealthManifest {
   };
   statusById: Record<string, HealthEntry>;
 }
+
+/** public/cctv-overrides.json 單筆修正（道路 CCTV 主表由腳本重建，人工修正另存此檔於載入時合併） */
+export interface CctvOverride {
+  enabled?: boolean;
+  name?: string;
+  lat?: number;
+  lng?: number;
+  note?: string;
+}
+
+export type CctvOverrideMap = Record<string, CctvOverride>;

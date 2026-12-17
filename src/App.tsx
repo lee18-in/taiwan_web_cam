@@ -16,13 +16,19 @@ import { RadarTimelineBar } from './components/hud/RadarTimelineBar';
 import { MobileBottomSheet } from './components/hud/MobileBottomSheet';
 
 const CalibrationDrawer = lazy(() => import('./components/dev/CalibrationDrawer'));
+/** 工程介面：僅 ?debug=admin 時動態載入，不進主 bundle */
+const AdminPanel = lazy(() => import('./components/dev/AdminPanel'));
 
-const WEBCAMS = rawWebcams as Webcam[];
+/** 軟停用（enabled: false）之鏡頭不上地圖與影片牆 */
+const WEBCAMS = (rawWebcams as Webcam[]).filter((cam) => cam.enabled !== false);
 const MOBILE_BREAKPOINT = 1024;
 const AUTO_REFRESH_MS = 10 * 60 * 1000;
 
 export function App() {
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  const [adminOpen, setAdminOpen] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === 'admin'
+  );
   const [viewportSize, setViewportSize] = useState(() => ({
     width: typeof window !== 'undefined' ? window.innerWidth : 1440,
     height: typeof window !== 'undefined' ? window.innerHeight : 900
@@ -224,6 +230,12 @@ export function App() {
       {calibrationOpen && (
         <Suspense fallback={null}>
           <CalibrationDrawer />
+        </Suspense>
+      )}
+
+      {adminOpen && (
+        <Suspense fallback={null}>
+          <AdminPanel onClose={() => setAdminOpen(false)} />
         </Suspense>
       )}
     </div>
