@@ -1,338 +1,338 @@
 {
-  "checkedAt": "2026-12-18T00:54:37.647Z",
+  "checkedAt": "2026-12-19T00:50:16.799Z",
   "summary": {
     "total": 56,
     "online": 56,
     "offline": 0
   },
   "statusById": {
-    "taoyuan-airport": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【4K】Taiwan Taoyuan International Airport (TPE/RCTP) Live Camera 24/7 桃園國際機場即時影像｜",
-      "checkedAt": "2026-12-18T00:54:37.207Z"
-    },
     "xiangshan-taipei": {
       "ok": true,
       "statusCode": 200,
       "title": "【Taipei Live Cam】象山看台北 - 4K即時影像 | Overlooking Taipei at the top of Xiangshan | 象",
-      "checkedAt": "2026-12-18T00:54:37.208Z"
+      "checkedAt": "2026-12-19T00:50:16.429Z"
     },
     "taitung-luye": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K Live】鹿野高台-花東縱谷即時影像｜Taitung Luye Highland｜4K Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.209Z"
+      "checkedAt": "2026-12-19T00:50:16.431Z"
     },
     "kaohsiung-shoushan": {
       "ok": true,
       "statusCode": 200,
       "title": "高雄壽山情人觀景台 4K即時影像 | Kaohsiung Shoushan Lovers' Viewing Platform 4K Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.210Z"
+      "checkedAt": "2026-12-19T00:50:16.432Z"
     },
-    "alishan-eryanping": {
+    "taoyuan-airport": {
       "ok": true,
       "statusCode": 200,
-      "title": "4K Live cam-Alishan【阿里山美景4K直播】-二延平步道 Eryanping Trail",
-      "checkedAt": "2026-12-18T00:54:37.229Z"
+      "title": "【4K】Taiwan Taoyuan International Airport (TPE/RCTP) Live Camera 24/7 桃園國際機場即時影像｜",
+      "checkedAt": "2026-12-19T00:50:16.435Z"
     },
     "taichung-wanggaoliao": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K Live Camera】台中望高寮4K即時影像｜Taichung Wang Gao Liao 4K Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.231Z"
+      "checkedAt": "2026-12-19T00:50:16.437Z"
     },
-    "hehuanshan-wuling": {
+    "alishan-eryanping": {
       "ok": true,
       "statusCode": 200,
-      "title": "🔴Live #武嶺 Ⓑ-03合歡山武嶺亭即時影像 武嶺應援曲💖  24/7, 365 24H 車流人流狀況 🅣ⓦ30",
-      "checkedAt": "2026-12-18T00:54:37.243Z"
-    },
-    "taitung-sanxiantai": {
-      "ok": true,
-      "statusCode": 200,
-      "checkedAt": "2026-12-18T00:54:37.254Z"
+      "title": "4K Live cam-Alishan【阿里山美景4K直播】-二延平步道 Eryanping Trail",
+      "checkedAt": "2026-12-19T00:50:16.437Z"
     },
     "hualien-dashibishan": {
       "ok": true,
       "statusCode": 200,
       "title": "【Live Cam】東海岸即時影像 - 大石鼻山｜Dashshibi Hill｜大石鼻山 2160p",
-      "checkedAt": "2026-12-18T00:54:37.257Z"
+      "checkedAt": "2026-12-19T00:50:16.468Z"
     },
-    "kenting-nanwan": {
+    "taitung-sanxiantai": {
       "ok": true,
       "statusCode": 200,
-      "title": "【墾丁LIVE】南灣即時影像  Kenting Nanwan bay Live Camera Taiwan / Just Hi就是海沙灘海景民宿提供",
-      "checkedAt": "2026-12-18T00:54:37.264Z"
-    },
-    "taitung-jialulan": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【Live Cam】東海岸即時影像 - 加路蘭遊憩區｜Jialulan｜加路蘭休憩区 2160p",
-      "checkedAt": "2026-12-18T00:54:37.274Z"
+      "checkedAt": "2026-12-19T00:50:16.468Z"
     },
     "taoyuan-shimen-reservoir": {
       "ok": true,
       "statusCode": 200,
       "title": "Shihmen Reservoir Live Cam 石門水庫即時影像",
-      "checkedAt": "2026-12-18T00:54:37.286Z"
+      "checkedAt": "2026-12-19T00:50:16.475Z"
+    },
+    "hehuanshan-wuling": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "🔴Live #武嶺 Ⓑ-03合歡山武嶺亭即時影像 武嶺應援曲💖  24/7, 365 24H 車流人流狀況 🅣ⓦ30",
+      "checkedAt": "2026-12-19T00:50:16.476Z"
+    },
+    "taitung-jialulan": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【Live Cam】東海岸即時影像 - 加路蘭遊憩區｜Jialulan｜加路蘭休憩区 2160p",
+      "checkedAt": "2026-12-19T00:50:16.477Z"
+    },
+    "kenting-nanwan": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【墾丁LIVE】南灣即時影像  Kenting Nanwan bay Live Camera Taiwan / Just Hi就是海沙灘海景民宿提供",
+      "checkedAt": "2026-12-19T00:50:16.478Z"
     },
     "taoyuan-yongan-port": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K】Yongan Fishing Harbor Live Cam 永安漁港即時影像",
-      "checkedAt": "2026-12-18T00:54:37.296Z"
-    },
-    "taichung-gaomei": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【4K Live Camera】台中高美濕地4K即時影像 | Taichung Gaomei Wetland 4K Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.313Z"
-    },
-    "kaohsiung-cijin": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "高雄旗津海水浴場 4K即時影像 | Kaohsiung Cijin (Qijin) Beach 4K Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.314Z"
-    },
-    "jinshan-zhongjiao": {
-      "ok": true,
-      "statusCode": 200,
-      "checkedAt": "2026-12-18T00:54:37.319Z"
-    },
-    "newtaipei-longdong": {
-      "ok": true,
-      "statusCode": 200,
-      "checkedAt": "2026-12-18T00:54:37.322Z"
+      "checkedAt": "2026-12-19T00:50:16.499Z"
     },
     "taipei-maokong": {
       "ok": true,
       "statusCode": 200,
       "title": "【Taipei Live Cam】貓空指南宮 - 4K即時影像｜Maokong Zhinan Temple｜猫空指南宮",
-      "checkedAt": "2026-12-18T00:54:37.335Z"
+      "checkedAt": "2026-12-19T00:50:16.511Z"
+    },
+    "newtaipei-longdong": {
+      "ok": true,
+      "statusCode": 200,
+      "checkedAt": "2026-12-19T00:50:16.518Z"
+    },
+    "kaohsiung-cijin": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "高雄旗津海水浴場 4K即時影像 | Kaohsiung Cijin (Qijin) Beach 4K Live Camera",
+      "checkedAt": "2026-12-19T00:50:16.519Z"
+    },
+    "taichung-gaomei": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【4K Live Camera】台中高美濕地4K即時影像 | Taichung Gaomei Wetland 4K Live Camera",
+      "checkedAt": "2026-12-19T00:50:16.525Z"
+    },
+    "jinshan-zhongjiao": {
+      "ok": true,
+      "statusCode": 200,
+      "checkedAt": "2026-12-19T00:50:16.528Z"
     },
     "liuqiu-vase-rock": {
       "ok": true,
       "statusCode": 200,
-      "checkedAt": "2026-12-18T00:54:37.339Z"
-    },
-    "newtaipei-hongludi": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "烘爐地即時影像 Hunglodei Live Camera | 新北觀光即時影像",
-      "checkedAt": "2026-12-18T00:54:37.353Z"
-    },
-    "hualien-liushishi": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【4K Live】六十石山 - 花東縱谷即時影像｜Hualien Liushishi Mountain｜4K Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.355Z"
-    },
-    "taoyuan-lalashan": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "Lala Mountain Live Cam 拉拉山遊客中心即時影像",
-      "checkedAt": "2026-12-18T00:54:37.357Z"
-    },
-    "kinmen-jiangongyu": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【Kinmen Live】金門建功嶼即時影像｜Kinmen Jiangong Islet 4K Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.366Z"
+      "checkedAt": "2026-12-19T00:50:16.545Z"
     },
     "taitung-huayuan": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K】台東華源曙光觀景台即時影像 Taitung Huayuan Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.376Z"
+      "checkedAt": "2026-12-19T00:50:16.557Z"
     },
     "kenting-wanlitong": {
       "ok": true,
       "statusCode": 200,
-      "checkedAt": "2026-12-18T00:54:37.381Z"
+      "checkedAt": "2026-12-19T00:50:16.559Z"
     },
-    "taitung-jinzun": {
+    "hualien-liushishi": {
       "ok": true,
       "statusCode": 200,
-      "title": "【4K】台東金樽 即時影像 Taitung Jinzun Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.392Z"
+      "title": "【4K Live】六十石山 - 花東縱谷即時影像｜Hualien Liushishi Mountain｜4K Live Camera",
+      "checkedAt": "2026-12-19T00:50:16.562Z"
+    },
+    "newtaipei-hongludi": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "烘爐地即時影像 Hunglodei Live Camera | 新北觀光即時影像",
+      "checkedAt": "2026-12-19T00:50:16.566Z"
+    },
+    "taoyuan-lalashan": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "Lala Mountain Live Cam 拉拉山遊客中心即時影像",
+      "checkedAt": "2026-12-19T00:50:16.570Z"
+    },
+    "kinmen-jiangongyu": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【Kinmen Live】金門建功嶼即時影像｜Kinmen Jiangong Islet 4K Live Camera",
+      "checkedAt": "2026-12-19T00:50:16.575Z"
     },
     "taitung-duoliang": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K】台東多良車站即時影像 Taitung Duoliang Station Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.396Z"
+      "checkedAt": "2026-12-19T00:50:16.589Z"
     },
-    "newtaipei-jiufen": {
+    "taitung-jinzun": {
       "ok": true,
       "statusCode": 200,
-      "title": "九份即時影像 Jiufen Live Camera 실시간 주펀 라이브캠  | 新北觀光即時影像 | ライブカメラ",
-      "checkedAt": "2026-12-18T00:54:37.396Z"
+      "title": "【4K】台東金樽 即時影像 Taitung Jinzun Live Camera",
+      "checkedAt": "2026-12-19T00:50:16.595Z"
     },
     "changhua-baguashan": {
       "ok": true,
       "statusCode": 200,
       "title": "【八卦山美景4K Live cam】彰化平原即時影像｜夕陽美景｜彰化夜景",
-      "checkedAt": "2026-12-18T00:54:37.409Z"
+      "checkedAt": "2026-12-19T00:50:16.600Z"
+    },
+    "newtaipei-jiufen": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "九份即時影像 Jiufen Live Camera 실시간 주펀 라이브캠  | 新北觀光即時影像 | ライブカメラ",
+      "checkedAt": "2026-12-19T00:50:16.606Z"
     },
     "chiayi-fenqihu": {
       "ok": true,
       "statusCode": 200,
       "title": "4K Live cam-Alishan【阿里山美景4K直播】-奮起湖 Fenqihu",
-      "checkedAt": "2026-12-18T00:54:37.424Z"
-    },
-    "taitung-chishang": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【4K】台東池上天堂路即時影像 Taitung Chihshang Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.437Z"
-    },
-    "newtaipei-bali": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "八里左岸即時影像 Bali Left Bank Live Camera | 新北觀光即時影像",
-      "checkedAt": "2026-12-18T00:54:37.439Z"
+      "checkedAt": "2026-12-19T00:50:16.619Z"
     },
     "tamsui-fisherman-wharf": {
       "ok": true,
       "statusCode": 200,
       "title": "淡水漁人碼頭即時影像 Tamsui Fisherman's Wharf Live Camera | 新北觀光即時影像",
-      "checkedAt": "2026-12-18T00:54:37.441Z"
-    },
-    "taoyuan-shangbaling": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【4K】Taoyuan Baling Live Cam 上巴陵即時影像",
-      "checkedAt": "2026-12-18T00:54:37.450Z"
+      "checkedAt": "2026-12-19T00:50:16.619Z"
     },
     "nantou-itathao": {
       "ok": true,
       "statusCode": 200,
-      "checkedAt": "2026-12-18T00:54:37.450Z"
+      "checkedAt": "2026-12-19T00:50:16.624Z"
+    },
+    "taitung-chishang": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【4K】台東池上天堂路即時影像 Taitung Chihshang Live Camera",
+      "checkedAt": "2026-12-19T00:50:16.624Z"
     },
     "taipei-dadaocheng": {
       "ok": true,
       "statusCode": 200,
       "title": "【Taipei Live Cam】大稻埕碼頭 - 4K即時影像 | Taipei Dadaocheng Wharf | 台北大稲埕埠頭",
-      "checkedAt": "2026-12-18T00:54:37.467Z"
-    },
-    "taoyuan-daxi": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "Daxi Old Street Live Cam 大溪老街即時影像",
-      "checkedAt": "2026-12-18T00:54:37.479Z"
+      "checkedAt": "2026-12-19T00:50:16.651Z"
     },
     "taoyuan-hutoushan": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K】Hutoushan Environmental Park Live Cam 虎頭山環保公園即時影像",
-      "checkedAt": "2026-12-18T00:54:37.482Z"
-    },
-    "taitung-fushan": {
-      "ok": true,
-      "statusCode": 200,
-      "checkedAt": "2026-12-18T00:54:37.487Z"
-    },
-    "taitung-fugang-port": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【4K】台東富岡漁港即時影像 Taitung Fugang Fishing Port Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.492Z"
+      "checkedAt": "2026-12-19T00:50:16.652Z"
     },
     "chiayi-taiping-bridge": {
       "ok": true,
       "statusCode": 200,
       "title": "Live cam-Alishan【阿里山美景直播】-太平雲梯 Taiping Suspension Bridge",
-      "checkedAt": "2026-12-18T00:54:37.508Z"
+      "checkedAt": "2026-12-19T00:50:16.652Z"
+    },
+    "newtaipei-bali": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "八里左岸即時影像 Bali Left Bank Live Camera | 新北觀光即時影像",
+      "checkedAt": "2026-12-19T00:50:16.652Z"
+    },
+    "taoyuan-shangbaling": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【4K】Taoyuan Baling Live Cam 上巴陵即時影像",
+      "checkedAt": "2026-12-19T00:50:16.657Z"
     },
     "taitung-shanyuan-bay": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K】台東杉原灣即時影像 Taitung Shanyuan Bay Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.512Z"
+      "checkedAt": "2026-12-19T00:50:16.678Z"
     },
-    "taipei-bishanyan": {
+    "taoyuan-daxi": {
       "ok": true,
       "statusCode": 200,
-      "title": "【Taipei Live Cam】碧山巖 - 4K即時影像 | Bishan Temple | 碧山巌開漳聖王廟 | TAIPEI 101",
-      "checkedAt": "2026-12-18T00:54:37.516Z"
-    },
-    "hsinchu-dapu-reservoir": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【獅頭山美景4K Live cam】峨眉湖即時影像｜彌勒大佛｜大埔水庫",
-      "checkedAt": "2026-12-18T00:54:37.528Z"
+      "title": "Daxi Old Street Live Cam 大溪老街即時影像",
+      "checkedAt": "2026-12-19T00:50:16.680Z"
     },
     "taitung-jinlun-bridge": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K】台東金崙大橋即時影像 Taitung Jinlun Bridge Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.540Z"
+      "checkedAt": "2026-12-19T00:50:16.681Z"
     },
-    "chiayi-chukou": {
+    "taitung-fugang-port": {
       "ok": true,
       "statusCode": 200,
-      "title": "Live cam-Alishan【阿里山美景直播】-阿里山國家風景區管理處(觸口遊客中心)Alishan National Scenic Area Admini",
-      "checkedAt": "2026-12-18T00:54:37.545Z"
+      "title": "【4K】台東富岡漁港即時影像 Taitung Fugang Fishing Port Live Camera",
+      "checkedAt": "2026-12-19T00:50:16.696Z"
+    },
+    "taipei-bishanyan": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【Taipei Live Cam】碧山巖 - 4K即時影像 | Bishan Temple | 碧山巌開漳聖王廟 | TAIPEI 101",
+      "checkedAt": "2026-12-19T00:50:16.697Z"
+    },
+    "taitung-fushan": {
+      "ok": true,
+      "statusCode": 200,
+      "checkedAt": "2026-12-19T00:50:16.707Z"
+    },
+    "hsinchu-dapu-reservoir": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【獅頭山美景4K Live cam】峨眉湖即時影像｜彌勒大佛｜大埔水庫",
+      "checkedAt": "2026-12-19T00:50:16.709Z"
     },
     "south-cross-yakou": {
       "ok": true,
       "statusCode": 200,
       "title": "【4K】台東南橫埡口即時影像 Taitung Southern Cross-Island Yakou Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.553Z"
+      "checkedAt": "2026-12-19T00:50:16.713Z"
     },
-    "taichung-traffic": {
+    "chiayi-chukou": {
       "ok": true,
       "statusCode": 200,
-      "title": "🔴Ⓒ-10- Live-台中市 重要路口 即時影像 台中市專屬 🎧 終極應援歌曲已上線 💥禿鷹Music 獨播 24H Taichung, Taiwan ",
-      "checkedAt": "2026-12-18T00:54:37.554Z"
+      "title": "Live cam-Alishan【阿里山美景直播】-阿里山國家風景區管理處(觸口遊客中心)Alishan National Scenic Area Admini",
+      "checkedAt": "2026-12-19T00:50:16.719Z"
     },
     "tainan-traffic": {
       "ok": true,
       "statusCode": 200,
       "title": "Ⓓ-01🔴 Live-台南市 重要路口 即時影像 台南市專屬 🎧 終極應援歌曲已上線 💥禿鷹Music 獨播 24H Tainan, Taiwan 》 2",
-      "checkedAt": "2026-12-18T00:54:37.554Z"
+      "checkedAt": "2026-12-19T00:50:16.725Z"
+    },
+    "taichung-traffic": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "🔴Ⓒ-10- Live-台中市 重要路口 即時影像 台中市專屬 🎧 終極應援歌曲已上線 💥禿鷹Music 獨播 24H Taichung, Taiwan ",
+      "checkedAt": "2026-12-19T00:50:16.734Z"
     },
     "newtaipei-traffic": {
       "ok": true,
       "statusCode": 200,
       "title": "🔴Live Ⓤ-05-新北市 三重區 重要路口 即時影像 24/7, 365 24H 》天氣、車流人流狀況 🅣EPIC-12",
-      "checkedAt": "2026-12-18T00:54:37.555Z"
+      "checkedAt": "2026-12-19T00:50:16.745Z"
     },
     "taipei-jiantanshan": {
       "ok": true,
       "statusCode": 200,
       "title": "【Taipei Live Cam】劍潭山微風平台 - 4K即時影像 | Jiantanshan Weifeng Observatory | 剣潭山微風デッキ",
-      "checkedAt": "2026-12-18T00:54:37.583Z"
-    },
-    "taoyuan-sangui": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "【4K】Three Swimming Turtles Live Cam 三龜戲水觀景平台即時影像",
-      "checkedAt": "2026-12-18T00:54:37.586Z"
-    },
-    "tainan-golden-coast": {
-      "ok": true,
-      "statusCode": 200,
-      "title": "林田山萬里溪，花蓮縣萬榮鄉",
-      "checkedAt": "2026-12-18T00:54:37.591Z"
+      "checkedAt": "2026-12-19T00:50:16.754Z"
     },
     "kinmen-134-highland": {
       "ok": true,
       "statusCode": 200,
       "title": "【Kinmen Live】金門134高地即時影像｜Kinmen 134 Highland 4K Live Camera",
-      "checkedAt": "2026-12-18T00:54:37.595Z"
+      "checkedAt": "2026-12-19T00:50:16.754Z"
+    },
+    "tainan-golden-coast": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "林田山萬里溪，花蓮縣萬榮鄉",
+      "checkedAt": "2026-12-19T00:50:16.759Z"
+    },
+    "taoyuan-sangui": {
+      "ok": true,
+      "statusCode": 200,
+      "title": "【4K】Three Swimming Turtles Live Cam 三龜戲水觀景平台即時影像",
+      "checkedAt": "2026-12-19T00:50:16.763Z"
     },
     "taipei-yangming-zhongshan": {
       "ok": true,
       "statusCode": 200,
       "title": "陽明書屋遠眺台北盆地",
-      "checkedAt": "2026-12-18T00:54:37.607Z"
+      "checkedAt": "2026-12-19T00:50:16.770Z"
     },
     "nantou-nine-frogs": {
       "ok": true,
       "statusCode": 200,
-      "checkedAt": "2026-12-18T00:54:37.646Z"
+      "checkedAt": "2026-12-19T00:50:16.799Z"
     }
   }
 }
