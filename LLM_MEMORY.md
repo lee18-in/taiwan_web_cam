@@ -1,12 +1,14 @@
 # LLM_MEMORY.md — 工作記憶 (Taiwan Web Cam War Room)
 
+層級: L3 工作記憶（規則見 AGENTS.md）
+
 此檔案為跨 LLM、跨機器、跨平台的協作記憶庫。主要紀錄專案架構、技術細節、已實現功能、已知限制與後續開發方向，供後續接手的 AI 助手快速理解上下文。
 
 ## A. 目前狀態（每次交接必更新）
 
-- 目前階段: **[build]**（user 於 2026-12-11 15:37 指示「build開工」）
-- 最後更新: 2026-12-21 09:59 / 當時階段: build
-- 交接基準 commit: e5f0be0 [maintain] 自動巡檢更新鏡頭健康狀態
+- 目前階段: plan（user 2026-12-21 一次授權切 plan 遷移 v22，完成後切回 build；前 build）
+- 最後更新: 2026-12-21 09:59 / 當時階段: plan
+- 交接基準 commit: 56de7b5 [build] 封存最舊交接日誌 3 筆（v22 遷移前防膨脹）
 - 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，主體已實作並合併 main（user 豁免審閱）；「加入精選」與 CCTV 修正檔合併待 CCTV 主表落地，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
@@ -34,7 +36,16 @@
 
 ---
 
+<!-- 中／長期目標屬 L1，見同 dir COMPONENT_MAP.md〈專案根本法〉 -->
+
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-12-21 09:59 [plan] Claude Code (Opus 5.5) 雲端
+
+- 完成了什麼: user 12-21 授權 v22 遷移；依 D42 整份覆蓋 Online v21→v22（舊版留存 Git hash `077c595`）；補配套 0 檔；無待審已覆蓋交接基準為 `56de7b5`。
+- 驗證方式: ①③ finalize 已驗；②完成（§一 v2 結構契約、§二 外部資源驗證台帳、§三 建置測試部署→L2；CMAP 無決策段（已定案規劃仍在 LLM B…）；④不適用（已核§二 §三 環境條目：TDX 點數、.env、Node 版本、部署流程皆本專案）；AGENTS.md 與 bundled v22 逐 byte 一致（16,234 B）。
+- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff 56de7b5..HEAD` 核對 Online v22 條文一致且 A 區進行中任務未改寫。等待 new session（或 `/clear` 清空 context，建議換模型）審閱。
+- 地雷警告: 禁自審；未經 user 明示不 push；配套警告 無；hooksPath 保留。
 
 ### 2026-12-17 11:04 [build] Claude Code (Opus 5.5)
 

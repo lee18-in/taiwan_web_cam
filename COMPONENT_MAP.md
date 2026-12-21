@@ -1,5 +1,7 @@
 # COMPONENT_MAP.md — 長期架構與契約地圖 (Taiwan Web Cam War Room)
 
+層級: L1+L2（L1＝〈六十秒進入狀況〉＋〈專案根本法〉；L2＝〈專案環境〉；規則見 AGENTS.md §0）
+
 > 編碼規範：UTF-8／繁體中文。本檔**僅存已驗證事實與已定案決策**，嚴禁寫入未驗證猜想與未定案討論；門檻上限 16 KB。
 
 ## 六十秒進入狀況
@@ -12,9 +14,45 @@
 
 ---
 
-## 一、v2 系統結構與跨模組契約
+## 專案根本法（L1；僅 `[plan]` 可刪改）
 
-### 1. 6 層「戰情三明治」地圖分層（`src/components/map/WarRoomMap.tsx`）
+<!-- LOCKED:START -->
+### 最終目標
+
+- （待 user 定案）
+
+### 長期目標
+
+### 中期目標
+
+### 系統架構
+
+- Vite＋TypeScript 靜態站，GitHub Pages 部署；v2 結構與跨模組契約見〈專案環境〉。
+
+### 核心決策與否決
+
+- （待歸類）
+
+### 本專案例外條款
+
+- （無）
+
+### 本專案相關職人主題
+
+- （無）
+<!-- LOCKED:END -->
+
+## 專案環境（L2；隨時更新）
+
+### 子檔指路表
+
+| 子檔 path | 觸發情境 |
+|-|-|
+| （無） | |
+
+### v2 系統結構與跨模組契約
+
+#### 1. 6 層「戰情三明治」地圖分層（`src/components/map/WarRoomMap.tsx`）
 | 層級 | Leaflet Pane / 層 | z-index | 內容與契約 |
 |---|---|---|---|
 | Layer 6 | `markerPane` + SVG Overlay | `440–450+` | Canvas 未入選紅點、活躍發光聲納標記、節點復用 45° 戰術脈衝雷射連線（`ConnectorOverlay.tsx`） |
@@ -24,7 +62,7 @@
 | Layer 2 | `weather-cloud` | `300` | 嚴格單選互斥雲系層：CWA 5 種衛星雲圖或地面等壓天氣圖（自動配最佳透明度與 `mix-blend-mode: screen`） |
 | Layer 1 | `tilePane` | `200` | 3 種免費無浮水印底圖循環切換（Esri 暗黑畫布、Esri 衛星實景、NLSC 台灣繁中電子地圖） |
 
-### 2. 核心模組分工與契約
+#### 2. 核心模組分工與契約
 - **資料層**：`src/data/webcams.json`（完整遷移 56 筆，含 `id`/`region`/`county`/`tags`/`stream`，已以腳本比對 `public/legacy.html` 100% 吻合）、`src/data/mapLayers.ts`（3 底圖、8 CWA 圖層自動最佳透明度、5 組已校正邊界）。
 - **極簡操作契約（使用者 2026-11-20 明示定案）**：廢除複雜圖層抽屜、多層疊加與手動透明度滑桿；由 `WeatherQuickBar.tsx` 採**嚴格單選互斥（「點啥顯示啥、其他全關」）**，唯獨「動態風場」維持獨立開關、「底圖」一鍵循環切換。
 - **純演算法層（`src/core/`，100% Vitest 單元測試覆蓋）**：`cameraSelector.ts`（釘選優先上限 4 支＋`level` 升冪＋距離排序＋離線自動遞補＋遮擋排除）、`spatialSorter.ts`（左右牆均衡切分與北→南排序）、`connectorGeometry.ts`（45° 戰術折線）、`urlSync.ts`（分享連結編解碼）。
@@ -36,7 +74,7 @@
   3. 視角鏡頭切換防抖須為 **750ms**（`movestart`/`zoomstart` 取消計時），且 `YouTubeLivePlayer` 卸載時先將子 `iframe.src = 'about:blank'` 再 `destroy()` 立即釋放 Chromium MSE 解碼記憶體；`VideoCard` 包裝 `React.memo`。
 - **開發校正工具（`CalibrationDrawer.tsx`）**：採 `React.lazy` 動態載入，僅於 `?debug=calib` 或圖層面板入口載入；調整結果即時存 LocalStorage 並提供 JSON 複製。
 
-### 3. 已校正 CWA 氣象疊圖邊界（`DEFAULT_CALIBRATION_BOUNDS`）
+#### 3. 已校正 CWA 氣象疊圖邊界（`DEFAULT_CALIBRATION_BOUNDS`）
 | 群組 | 對應 CWA 圖資 | 已校正邊界 `[[s, w], [n, e]]` |
 |---|---|---|
 | `radar` | 雷達回波 `CV1_TW_3600.png` | `[[20.455, 118.000], [26.480, 124.000]]` |
@@ -45,7 +83,7 @@
 | `sat800` | 衛星彩色／色調強化／黑白 `800` | `[[19.050, 115.935], [28.195, 126.055]]` |
 | `sfc` | 地面等壓天氣圖 `SFCcombo.jpg` | `[[-0.340, 80.630], [56.690, 167.995]]` |
 
-### 4. 工程介面寫回 JSON 契約（2026-12-11 定案，B2）
+#### 4. 工程介面寫回 JSON 契約（2026-12-11 定案，B2）
 - **入口**：`?debug=admin` → `src/components/dev/AdminPanel.tsx`（`React.lazy` 獨立 chunk）；驗證 `src/core/adminSchema.ts`（純函式＋`tests/unit/admin.test.ts`）；API `src/services/githubContents.ts`（Contents API 直寫 `main`，sha 衝突 409/422 → `GitHubConflictError`）。
 - **白名單（唯一可寫，新增須同步 `ADMIN_FILES` 與本表）**：`src/data/webcams.json`、`src/data/calibration.json`（`mapLayers.ts` `DEFAULT_CALIBRATION_BOUNDS` 來源）、`public/cctv-overrides.json`。禁 `public/health.json`（巡檢 bot 專屬）與任何 code/config/workflow。
 - **認證**：Fine-grained PAT（單 repo、Contents RW＋Actions RO），僅存 `sessionStorage`，禁 `localStorage`。否決 OAuth Web Flow（token 交換需 client secret 且無 CORS → 必後端，違零後端紅線）。
@@ -57,7 +95,7 @@
 
 ---
 
-## 二、外部資源與環境驗證台帳（2026-11-20 實測）
+### 外部資源與環境驗證台帳（2026-11-20 實測）
 
 | 對象 / 機制 | 實測結果 | 架構契約 / 踩坑結論 |
 |---|---|---|
@@ -70,7 +108,7 @@
 | **YouTube oEmbed (`scripts/check-webcams.mjs`)** | 實測 56/56 支鏡頭皆回傳 `HTTP 200`，耗時約 2 秒 | 搭配 `.github/workflows/webcam-health.yml` 每日自動巡檢輸出 `public/health.json`；執行期另由 YouTube Iframe API `onError` 遞補。 |
 | **Git Hooks & `.gitignore`** | `core.hooksPath=scripts/hooks`（雲端容器 fresh clone 時為空，每 session 須自檢重設）；`git check-ignore -v node_modules dist .env` 皆命中 `.gitignore` | 每次 commit 須同步更新 `LLM_MEMORY.md` 並守 §3 標籤，禁 `--no-verify`。 |
 
-### 全台道路監視器（CCTV）外部資料源與本機密鑰實測台帳（2026-11-26 實測）
+#### 全台道路監視器（CCTV）外部資料源與本機密鑰實測台帳（2026-11-26 實測）
 
 - **全台監視器入口現況**：政府**無單一民眾統一入口**（依權責分屬公路局 [168](https://168.thb.gov.tw/)、高公局 [1968](https://1968.freeway.gov.tw/)、22 縣市交通局、水利署 `fhy.wra.gov.tw/fhyv2/monitor/cctvTable`、農村水保署 `246.ardswc.gov.tw`、觀光署 `taiwan.net.tw/m1.aspx?sNo=0042331`、氣象署 `cwa.gov.tw`；警政治安／科技執法不公開）。民間整合入口為 `tw.live`、`findpubliccam.com`、`twipcam.com`、`ictwlive.com`、`ocam.live`、`1968services.tw`（今日實測皆 `HTTP 200`）。
 - **三層官方資料源實測（可收齊 URL、經緯度、名稱）**：
@@ -87,7 +125,7 @@
 
 ---
 
-## 三、建置、測試與部署實況
+### 建置、測試與部署實況
 
 - **本地環境**：Node.js `v26.13.1` / npm `11.20.0`（位於 `/opt/homebrew/bin`）。
 - **常用指令**：

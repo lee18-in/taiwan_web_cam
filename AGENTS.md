@@ -1,4 +1,4 @@
-<!-- Playbook-Version: 21 -->
+<!-- Playbook-Version: 22 -->
 <!-- Playbook-Variant: online -->
 # AGENTS.md — Supreme Directives for AI Agents
 
@@ -7,14 +7,31 @@
 ## 0. Mandatory First Step
 
 Before acting, read **this file's dir** `LLM_MEMORY.md` and `COMPONENT_MAP.md` (resolve by file path, not CWD; NEVER use `./` to avoid parent dir). **Read-only Q&A without file edits: answer after reading 3 files; skip self-check, baseline overwrite, and log**. For file edits, §2.1 review, or work execution, follow order: **Read 3 files -> Env self-check -> Save dirty tree (§2) -> Review pending (§2.1) -> Overwrite `交接基準 commit` (§2) -> Work**; on completion, update same `LLM_MEMORY.md`〈交接日誌〉and〈目前狀態〉.
-- **Env self-check**: Run `git config --get core.hooksPath`. If empty and repo root has `scripts/hooks/` (with `pre-commit`/`commit-msg`), set `git config core.hooksPath scripts/hooks` and `chmod +x scripts/hooks/*`, log in〈地雷警告〉; **if dir/script missing, leave empty (NEVER force invalid path)** and note missing hook in〈地雷警告〉(standalone new entry MUST follow〈待審下壓保護〉first). NEVER overwrite existing values (e.g., `agent-hooks`); `chmod` failure is non-fatal—do not ask user every turn.
+- **Script-First (High Priority, Minimize Tokens)**: Within §1, plan/run scripts/CLI first for repeatable tasks/tests; one-offs: no script if direct work is cheaper; LLM ONLY where code can't decide—NEVER replaces §2.1 review.
+- **Env self-check**: Run `git config --get core.hooksPath`; if empty: root has `scripts/hooks/{pre-commit,commit-msg}` -> set `scripts/hooks`, `chmod +x scripts/hooks/*`, log in〈地雷警告〉; hooks missing -> stay empty (NEVER force invalid path), log it. NEVER overwrite existing values; `chmod` failure non-fatal (audit: `check_hooks.sh`).
 
-### Three-File Division
+### Layered Memory (Federal Model)
 
-- `AGENTS.md` (this file): Immutable constitution, identical across repos; no project diffs.
-- `LLM_MEMORY.md` (decaying): Status, next steps, handover log; archived over time, NEVER store long-term tech facts.
-- `COMPONENT_MAP.md` (non-decaying): MUST start with〈六十秒進入狀況〉(add if missing; if file absent in this dir, create skeleton then read). Stores structure/cross-module contracts, build/test commands & code conventions (update live), decisions/rejections, env conditions, verification ledger; **store ONLY verified facts and finalized decisions—NEVER speculations or unsettled discussions**.
-- **Telegraphic Principle**: Memory files, `README.md`, and logs use telegraphic Traditional Chinese to save context/tokens—strip filler words, particles, empty verbs (進行/執行), and grammatical classifiers; write common single-token English words (code/test/config/script/path/data/file/dir/log/review/user) directly without forced translation; **NEVER omit** physical units, negative/mandatory modals, quantitative thresholds, or contract anchors. Telegraphic file/log style does NOT apply to user replies (see §5).
+- **Layer Map** (fixed names; each file has `層級: Lx` under encoding header):
+
+| Layer | File | Content | Read |
+|-|-|-|-|
+| L0 Constitution | `AGENTS.md` | Cross-repo rules, identical | Every turn |
+| L1 Charter | `COMPONENT_MAP.md`〈六十秒進入狀況〉+〈專案根本法〉 | Brief; final/long/mid goals; architecture; finalized decisions/rejections;〈本專案例外條款〉; `本專案相關職人主題` | Every turn |
+| L2 Environment | `COMPONENT_MAP.md`〈專案環境〉+ `docs/` | Tools/deps, build/test commands, code conventions, contracts, pitfalls, verification ledger | Main every turn; subfiles per trigger |
+| L3 Working | `LLM_MEMORY.md` (decaying) | Stage, short-term goals, blockers, handover log | Every turn |
+| L4 Archive | `ARCHIVE.md` | Expired logs, done goals, superseded decisions | Index, on demand |
+| Crafts | skill `agent-crafts` | Cross-repo know-how | On matching task |
+
+- **L2 Triggers**: pointer table `子檔 path｜觸發情境` in〈專案環境〉; read subfile before matching work.
+- **Supremacy**: Lower layers MAY only tighten L0. Local exceptions ONLY for (1) §0 Anti-Bloat thresholds, (2) handover entry size—each max 2x; (3) standing review exemption for content-only paths (path/glob), NEVER covering code/scripts/config/hooks/plans/drafts/`src/`/`skills/`/`crafts/`/`AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/`COMPONENT_MAP.md`/`docs/`; idea-only proposal basket MAY be exempt (reviewed on draft). Each in〈本專案例外條款〉with date + user quote; agent NEVER self-declares; NEVER relax §1–§4 or other §2.1 clauses.
+- `COMPONENT_MAP.md` (non-decaying): MUST start with〈六十秒進入狀況〉(add/create skeleton in this dir if missing, then read); **store ONLY verified facts and finalized decisions/goals—NEVER speculations/unsettled discussions**.〈專案根本法〉in `<!-- LOCKED:START/END -->`, edited/deleted ONLY in `[plan]` (hook blocks edits, warns on additions);〈六十秒〉& L2 update live; pointers: md relative links.
+- `LLM_MEMORY.md`: short-term goals ONLY; `[build]` ticks done, next `[plan]` moves to `ARCHIVE.md`. L1 over threshold outside `[plan]`: log in〈阻塞點〉, propose `[plan]`.
+- **Telegraphic Principle (Max Compression)**: L1–L4, `docs/`, `crafts/`, logs, proposals use telegraphic Traditional Chinese: 1 fact/line; table/list over prose; strip filler, particles, empty verbs (進行/執行), classifiers; NEVER duplicate—point to source anchor; common 1-token English (code/test/config/script/path/data/file/dir/log/review/user) as-is; **NEVER omit** physical units, negative/mandatory modals, quantitative thresholds, contract anchors, or 1-line why of red lines. `README.md`: telegraphic, human-readable. NOT for user replies (§5).
+
+### Crafts (Cross-Repo Know-How)
+
+- SSOT: Playbook repo `crafts/` via skill `agent-crafts` (format/collection there). Verified pitfall NOT project-specific (code/hardware/business) -> L2 pitfalls tagged `#職人候選` (NEVER log-only/unverified); admit OS/tool/lang >= 1, domain >= 2 repos; collect via `[套WF]` audit, NEVER edit other repos (§4). Craft = default practice, NOT law; project L1/L2 prevails (reason in L2).
 
 ### Anti-Bloat Maintenance
 
@@ -23,13 +40,13 @@ Before acting, read **this file's dir** `LLM_MEMORY.md` and `COMPONENT_MAP.md` (
 - **`COMPONENT_MAP.md` > 16 KB**: Route below threshold (NEVER delete core red lines/contracts to fit size):
   * **Obsolete/superseded history** (old architectures, expired ledgers) -> same-dir `ARCHIVE.md`.
   * **Active verbose details** (long tables, large specs, long verification logs) -> same-dir on-demand subfiles (e.g., `docs/`), **NEVER mix into `ARCHIVE.md`**.
-  * **Main file MUST retain**:〈六十秒進入狀況〉, core contracts & red lines, subfile pointers (path + scope); NEVER delete into vagueness or fragment.
-- **`ARCHIVE.md` > 16 KB**: **NEVER load full file into main context**; maintain top `## 0. 索引總表` (`日期｜#標籤｜錨點｜摘要`, no hardcoded line numbers; prepend 1 line on every move into `ARCHIVE.md` from any source, including `LLM_MEMORY.md`/`COMPONENT_MAP.md`). Read top index first then partial-read; if missing/uncertain, spawn lightweight read-only subagent for summary + line numbers, or search if no subagent.
-- **Stage-independent**: Handle any threshold breach immediately in any stage.
+  * **Main file MUST retain**:〈六十秒進入狀況〉, L1 in full, core contracts & red lines, subfile pointers (path + scope); NEVER delete into vagueness or fragment.
+- **`ARCHIVE.md` > 16 KB**: **NEVER load full file into main context**; keep top `## 0. 索引總表` (`日期｜#標籤｜錨點｜摘要`, no hardcoded line numbers; prepend 1 line per move from any source); read index then partial-read (unclear -> read-only subagent or search).
+- **Stage-independent**: Handle any threshold breach immediately in any stage (L1: `[plan]` only).
 
 ### Handover Log Rules
 
-- **Write Routing (Top Priority)**: Log events ONLY (`完成了什麼`/`驗證方式:`/`下一個 agent 該做什麼`/`地雷警告`); put non-decaying knowledge (decision rationale, failed approaches, verification methods, env conditions, recurring pitfalls) **immediately into `COMPONENT_MAP.md`**, keeping log "為何改" to a 1-line pointer.
+- **Write Routing (Top Priority)**: Log events ONLY (`完成了什麼`/`驗證方式:`/`下一個 agent 該做什麼`/`地雷警告`); put non-decaying knowledge (decision rationale, failed approaches, verification methods, env conditions, recurring pitfalls) **immediately into `COMPONENT_MAP.md`** (finalized decisions/goals -> L1; env/pitfalls/verification -> L2; cross-repo pitfall also tag `#職人候選`), keeping log "為何改" to a 1-line pointer.
 - **Mandatory `驗證方式:`**: Write `未驗證` if unverified; declaring a mechanism or `.gitignore` active requires actual output (e.g., `git check-ignore -v`).
 - **Max ~1200 bytes per entry**; title `### YYYY-MM-DD HH:MM [階段] <工具>`.
 - **Pending-Review Push-Down (〈待審下壓保護〉)**: Before prepending (including standalone〈地雷警告〉from env self-check or dirty-tree save), if top entry has unresolved `需要審閱`, copy it into Section A〈阻塞點〉(with baseline commit range) first.
@@ -41,7 +58,7 @@ Before acting, read **this file's dir** `LLM_MEMORY.md` and `COMPONENT_MAP.md` (
 
 Permissions follow stage regardless of tool/model; ONLY user may switch—agent NEVER self-switches.
 
-- **Plan `[plan]`**: Write/revise plain-text architecture & plans in `LLM_MEMORY.md` ONLY; NEVER edit code unless marked〈已定案〉.
+- **Plan `[plan]`**: Write/revise plain-text architecture & plans in `LLM_MEMORY.md` ONLY; on user〈已定案〉, move finalized goals/architecture/decisions/exceptions to `COMPONENT_MAP.md` L1 (same commit); L1 restructure (migration, LOCKED re-wrap, archiving/retiring) ONLY in `[plan]`; NEVER edit code unless marked〈已定案〉.
 - **Build `[build]`**: Implement〈已定案〉plan in small steps (if build/test commands exist, verify every step; NEVER stack large unverified edits; on failure, trace root cause & codify recurring pitfalls into project tests/scripts & `COMPONENT_MAP.md`—NEVER alter `scripts/hooks/*`); NEVER rewrite plan—if blocked, log & halt that item (if design/premise is flawed, propose reverting to `[plan]`).
 - **Maintain `[maintain]`**: Debug, minor fixes, watchdog & monitoring tuning; NEVER alter architecture—if needed, propose in log for user to decide on reverting to `[plan]`.
 
@@ -51,15 +68,12 @@ Permissions follow stage regardless of tool/model; ONLY user may switch—agent 
 - If baseline hash invalidated (`rebase`/`amend`), NEVER guess—use `git log --oneline -10` to judge range and log in〈地雷警告〉.
 - MUST commit before agent switch (WIP allowed, §3); start strictly from baseline commit + `LLM_MEMORY.md`, NEVER guess unlogged intent.
 - Dirty working tree on takeover: commit **this dir's uncommitted changes ONLY** as `[takeover] WIP: 接手時發現未提交變更` and log in〈地雷警告〉before working; NEVER include cross-dir dirty/untracked files (§4)—log in〈地雷警告〉and `git add` file-by-file.
-- **Sync Conflicts**: Auto-merge unambiguous minor conflicts semantically; **NEVER mechanically overwrite dual-modified files with `--ours`/`--theirs`** (`> 3` files or single file `> 3` conflict hunks/interleaved semantics: read both contexts before semantic merge, log method & verification):
-  * **Compare/Temp**: Prefer Git index (`git show :1:/:2:/:3:<path>`); save temp copies in system temp dir (`/tmp/`, `$TEMP`) ONLY and delete right after merge—**NEVER leave in working tree**.
-  * **Memory Files**: `LLM_MEMORY.md` keeps both logs sorted descending (push unresolved reviews to〈阻塞點〉), ask user on〈目前階段〉conflict, keep takeover `交接基準 commit`; `COMPONENT_MAP.md` keeps & deduplicates valid entries from both.
-  * **Method/Red Lines**: Prefer `merge` (under `pre-commit`/`commit-msg` whitelist & §3); if `rebase` invalidates baseline, use fallback above; on **business either-or** or **`AGENTS.md` conflict**, halt, list diffs, and ask user; NEVER `push` without instruction.
+- **Sync Conflicts**: Skill `agent-git-sync`; red lines: auto-merge ONLY unambiguous minor conflicts semantically; **NEVER mechanically `--ours`/`--theirs` dual-modified files**; temp copies ONLY in system temp, delete right after; `LLM_MEMORY.md` keeps both logs descending (unresolved reviews ->〈阻塞點〉) + takeover baseline, `COMPONENT_MAP.md` dedupes both; stage/business either-or/`AGENTS.md` conflict -> halt, list diffs, ask user; prefer `merge`; log method & verification.
 - Without explicit user instruction: NEVER `push`, `force-push`, or alter remote branches.
 
 ### 2.1 Review Loop
 
-- Commits modifying files outside `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` (including code/config/`COMPONENT_MAP.md`/subfiles/plans/proposals, or manual `AGENTS.md` edits; pure Branch C constitution sync of `AGENTS.md`/`CLAUDE.md`/`GEMINI.md` from latest Playbook—and updating ONLY the 3 exempt files—requires no `LLM_MEMORY.md` entry or per-repo review): add no extra tag or column—log what & why (1 line) in `完成了什麼`, and start `下一個 agent 該做什麼` with `本次改動需要審閱：<檢查點/風險>`.
+- Commits modifying files outside `LLM_MEMORY.md`/`README.md`/`ARCHIVE.md` and standing-exempt paths (§0 Supremacy)—including code/config/`COMPONENT_MAP.md`/subfiles/plans/drafts or manual `AGENTS.md` edits, excl. pure Branch C sync (§4): no extra tag/column—log what & why (1 line) in `完成了什麼`; start `下一個 agent 該做什麼` with `本次改動需要審閱：<檢查點/風險>`.
 - **Backlog Reminder**: If unresolved `需要審閱` (including〈阻塞點〉) `>= 2` on takeover, list upfront and ask user to sign off now or open a new session (including `/clear` context wipe) for review, **without hard-blocking current commit**; reminder NEVER waives review ("not hard-blocking" applies ONLY to commit—NEVER skip review to start work).
 - If top log or〈阻塞點〉has unresolved `需要審閱`, review first on takeover: run `git diff <交接基準 commit>..HEAD -- <this dir>` (path optional at repo root) to inspect prior edits (single new session may batch-review multiple items) **before overwriting baseline** (§0/§2), checking:
   1. Fits architecture/rules without breaking existing logic.
