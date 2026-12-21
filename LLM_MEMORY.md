@@ -7,8 +7,8 @@
 ## A. 目前狀態（每次交接必更新）
 
 - 目前階段: build（user 2026-12-21 一次授權：v22 遷移完成後切回原階段）
-- 最後更新: 2026-12-21 10:13 / 當時階段: build
-- 交接基準 commit: 56de7b5 [build] 封存最舊交接日誌 3 筆（v22 遷移前防膨脹）
+- 最後更新: 2026-12-21 10:35 / 當時階段: build
+- 交接基準 commit: f9094dc [build] taiwan_web_cam v22 記憶搬移完切回 build（1 個 WF）
 - 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，主體已實作並合併 main（user 豁免審閱）；「加入精選」與 CCTV 修正檔合併待 CCTV 主表落地，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
   1. **離線全台 CCTV 建表與盤點腳本（~0.02 點）**：本機讀取 `.env` 整合「高公局國道 XML（1,935 支，0 點）＋公路局省道 XML（2,354 支，0 點）＋TDX 22 縣市市區／縣道（開 `gzip`、每 15 秒 1 縣避 `5 次/分` 限流）」，裁切產出只含 `id / name / county / lat / lng / url / snapshotUrl / provider / source` 的純靜態檔（如 `public/cctv-roads.json`），同步盤點各縣市支數、HTTPS 相容性（過濾或標記純 `http://` 混合內容）、串流格式（MJPEG／HLS／Snapshot）與空縣市名單。
@@ -34,6 +34,13 @@
 <!-- 中／長期目標屬 L1，見同 dir COMPONENT_MAP.md〈專案根本法〉 -->
 
 ## C. 交接日誌(只追加,不刪改;最新在最上,每筆一個小節)
+
+### 2026-12-21 10:35 [build] Antigravity
+
+- 完成了什麼: new session 審閱 v22 遷移（`56de7b5..HEAD`）：Pass（內容零遺失、L1/L2 分層、B1、指路、目標標題、規則合規）；覆蓋交接基準。
+- 驗證方式: `git diff 56de7b5..HEAD` 逐段比對、`workflow_check.py` 0 FAIL。
+- 下一個 agent 該做什麼: 無
+- 地雷警告: 接手自檢原 core.hooksPath 空，已設 scripts/hooks 並 chmod +x；僅本地提交未 push。
 
 ### 2026-12-21 09:59 [plan] Claude Code (Opus 5.5) 雲端
 
