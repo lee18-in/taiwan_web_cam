@@ -17,6 +17,7 @@
 ## 專案根本法（L1；僅 `[plan]` 可刪改）
 
 <!-- LOCKED:START -->
+
 ### 最終目標
 
 - （待 user 定案）
@@ -31,7 +32,7 @@
 
 ### 核心決策與否決
 
-- （待歸類）
+- **工程介面 GitHub 寫回 JSON（user 2026-12-11 15:37 定案）**：範圍＝全部可能互動（鏡頭清單／校正邊界／CCTV 修正檔）；PAT＋Contents API 直寫 `main`（2A）；不修憲，改 README＋COMPONENT_MAP 提示（user 本人 commit 免審、agent 禁操作工程頁）；CCTV 與 YT 型別統一、檔案分開＋加入精選（1A）。 契約全文見〈專案環境〉「工程介面寫回 JSON 契約」。
 
 ### 本專案例外條款
 
