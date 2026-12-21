@@ -5,7 +5,7 @@
 ## A. 目前狀態（每次交接必更新）
 
 - 目前階段: **[build]**（user 於 2026-12-11 15:37 指示「build開工」）
-- 最後更新: 2026-12-17 11:04 / 當時階段: build
+- 最後更新: 2026-12-21 09:59 / 當時階段: build
 - 交接基準 commit: e5f0be0 [maintain] 自動巡檢更新鏡頭健康狀態
 - 進行中任務: **B2 工程介面寫回 JSON 規劃（〈已定案〉，主體已實作並合併 main（user 豁免審閱）；「加入精選」與 CCTV 修正檔合併待 CCTV 主表落地，見 B2 區）**；另：v2 颱風戰情室（56 支 YouTube 鏡頭君）已審結上線；本機 `.env` 已配置 TDX API Key（僅本機離線建表用、不進版控／前端），完成全台監視器資料源調查與點數估算（詳見 `COMPONENT_MAP.md`）。待使用者確認是否切 `[plan]` 啟動下一期「全台道路 CCTV 整合」。
 - 待辦事項（下一期草案，尚未定案，動碼前請先確認階段與方案）:
@@ -92,28 +92,9 @@
 - 下一個 agent 該做什麼: 本次改動需要審閱：`git diff d1bda39..HEAD -- scripts/hooks/pre-commit` 核與母倉一致並併審〈阻塞點〉。等待 new session（或 `/clear` 清空 context）審閱。
 - 地雷警告: 依 1A 帶待審推遠端(D42，push≠審結)；禁自審。
 
-### 2026-11-27 14:50 [build] Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依 user「開工 做完再推」將本倉全部工作流同步至 Online v19（D45 純憲法同步免寫記憶）並更新 `scripts/hooks/pre-commit`；依 user 指示清理 v10～v18 純升版洗版日誌與假下壓（保留全部實質專案紀錄與待審）。
-- 驗證方式: `AGENTS.md`（13,590 B/95L）與 `scripts/hooks/pre-commit` 與母倉逐 byte 一致；`workflow_scan` v19 clean、`check_hooks` OK、記憶檔全合規。
-- 下一個 agent 該做什麼: 本次改動需要審閱：核對 `scripts/hooks/pre-commit` 與記憶清理未傷任何專案待審（日後純同步憲法不再觸碰記憶檔）。等待 new session 審閱。
-- 地雷警告: 依 user 明示驗證後推送（D42，push≠審結）；禁自審。
-
-### 2026-11-26 09:00 [build] Antigravity
-
-- 完成了什麼: 完成全台道路 CCTV 調查、`.env` 複製（`600`）、待辦與台帳建檔（`COMPONENT_MAP.md`），並依 user 指示 push 前 `merge origin/main`（`117ed89`，收下 Online v15 `AGENTS.md` 與 `public/health.json`）；`LLM_MEMORY.md` 採語意合併留雙方日誌降序重排、將 `11-24` v15/v14 待審下壓〈阻塞點〉並封存 `2026-07`～`11-18` 舊日誌入 D 區。為何改：交接 CCTV 調查並同步遠端後推送（詳 `COMPONENT_MAP.md`）。
-- 驗證方式: `git check-ignore -v .env` 命中 `.gitignore:9:.env`、`.env` 未進版控；國道/省道 XML 與 TDX `ChanghuaCounty` 實測 `200 OK`；Python 驗無衝突標記、`LLM_MEMORY.md` < 16 KB、`COMPONENT_MAP.md` 12.5 KB、C 區 < 10 KB、本筆 < 1200 B。
-- 下一個 agent 該做什麼: 本次改動需要審閱：`git diff e5960d7..HEAD` 批次核對 v15 升級、`COMPONENT_MAP.md` CCTV 台帳與 `LLM_MEMORY.md` 合併無漏。等待 new session（或 `/clear` 清空 context，建議換模型）審閱，再由 user 決定是否切 `[plan]`。
-- 地雷警告: 自檢原 `core.hooksPath` 空已設 `scripts/hooks` 並 `chmod +x`；禁 `.env` 入版控或前端讀 `TDX_*`。
-
-### 2026-11-24 14:07 [maintain] 使用工具: Antigravity (Gemini 4 Neon)
-
-- 完成了什麼: 依使用者「12全區佈署」指示將本目錄 `AGENTS.md` 自 Online v13 整份覆蓋升級至 v14（無模板外自訂規則；覆蓋前 hash `2f921c1`）；依 §0 將 2026-07-06～10-22 四筆純工作流升級舊日誌壓縮入 D 區使 C 區低於 10 KB；無待審已覆蓋交接基準為 `e5960d7`。為何改：全 12 倉同步 Online v14 憲法。
-- 驗證方式: `head -n 2 AGENTS.md` 為 `Playbook-Version: 14` 與 `Playbook-Variant: online`，全文 `10,191 B`/89 行與 `Andy_AI_AGENT_WorkFlow/AGENTS.md` 逐位元組一致。
-- 下一個 agent 該做什麼: 本次改動需要審閱：對照 Online v14 模板確認條文一致且 A 區進行中任務未遭改寫與舊日誌壓縮無遺失。等待 `new session`（或 `/clear` 清空 `context`，建議換模型）審閱。
-- 地雷警告: 未 push；依 §2.1 本 `context` 禁自審。
-
 ## D. 已封存結論（自〈交接日誌〉壓縮搬入，唯讀）
+
+- 2026-11-24～11-27 交接日誌 3 筆原文已移同 dir `ARCHIVE.md`〈2026-11-24～11-27 封存：交接日誌 3 筆原文（v22 遷移前防膨脹）〉。
 
 > - 2026-11-20 09:21～16:29（已於 16:29 審結，基準 `3de418e`，紅線與實測台帳存 `COMPONENT_MAP.md`）：完成 v2 路線 A 颱風戰情室 Phase 1–4 建置（舊單檔存 `public/legacy.html`、56 支鏡頭）、單選互斥氣象列與 36×28 查表低 CPU 風場、4 項防凍屏修復（RainViewer `<=2` 層、禁 `<App />` `move`/`zoom` `setState`、750ms 防抖＋`about:blank` 卸載、`updateWhenZooming: false`），`npm test` 12/12 與 Headless Chrome 桌機／手機壓測全過。
 > 2026-11-24 / 2026-11-26 壓縮 2026-07-06～2026-11-18 純工作流導入／升版與簽結舊日誌（專案技術脈絡與環境實測台帳均已載於 `COMPONENT_MAP.md`）：
