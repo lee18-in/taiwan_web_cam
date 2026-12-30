@@ -8,6 +8,7 @@
 
 Before acting, read **this file's dir** `LLM_MEMORY.md` and `COMPONENT_MAP.md` (resolve by file path, not CWD; NEVER use `./` to avoid parent dir). **Read-only Q&A without file edits: answer after reading 3 files; skip self-check, baseline overwrite, and log**. For file edits, §2.1 review, or work execution, follow order: **Read 3 files -> Env self-check -> Save dirty tree (§2) -> Review pending (§2.1) -> Overwrite `交接基準 commit` (§2) -> Work**; on completion, update same `LLM_MEMORY.md`〈交接日誌〉and〈目前狀態〉.
 - **Script-First (High Priority, Minimize Tokens)**: Within §1, plan/run scripts/CLI first for repeatable tasks/tests; one-offs: no script if direct work is cheaper; LLM ONLY where code can't decide—NEVER replaces §2.1 review.
+- Don't reinvent wheel: check pkgs first (COMPONENT_MAP deps); self-built → note why.
 - **Env self-check**: Run `git config --get core.hooksPath`; if empty: root has `scripts/hooks/{pre-commit,commit-msg}` -> set `scripts/hooks`, `chmod +x scripts/hooks/*`, log in〈地雷警告〉; hooks missing -> stay empty (NEVER force invalid path), log it. NEVER overwrite existing values; `chmod` failure non-fatal (audit: `check_hooks.sh`).
 
 ### Layered Memory (Federal Model)
